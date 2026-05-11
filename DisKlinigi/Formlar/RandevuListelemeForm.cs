@@ -1,0 +1,253 @@
+using DisKlinigi.Modeller;
+using DisKlinigi.Servisler;
+
+namespace DisKlinigi.Formlar;
+
+public partial class RandevuListelemeForm : Form
+{
+    private int? seciliId = null;
+
+    public RandevuListelemeForm()
+    {
+        InitializeComponent();
+
+        cmbHasta.DataSource = VeriYonetici.Hastalar.ToList();
+        cmbHasta.DisplayMember = "AdSoyad";
+        cmbHasta.ValueMember = "TC";
+
+        cmbDoktor.DataSource = VeriYonetici.Doktorlar.ToList();
+        cmbDoktor.DisplayMember = "AdSoyad";
+        cmbDoktor.ValueMember = "Id";
+
+        cmbDurum.Items.AddRange(Enum.GetNames(typeof(RandevuDurumu)));
+        cmbDurum.SelectedIndex = 0;
+
+        cmbFiltreDurum.Items.Add("Tümü");
+        cmbFiltreDurum.Items.AddRange(Enum.GetNames(typeof(RandevuDurumu)));
+        cmbFiltreDurum.SelectedIndex = 0;
+
+        dtpTarih.Value = DateTime.Today.AddDays(1);
+        dtpFiltreBaslangic.Value = DateTime.Today.AddMonths(-1);
+        dtpFiltreBitis.Value = DateTime.Today.AddMonths(1);
+
+        txtSaat.Text = "10:00";
+
+        RandevulariListele();
+        KuyrugaYazdir();
+    }
+
+    private void RandevulariListele(IEnumerable<Randevu>? liste = null)
+    {
+        liste ??= VeriYonetici.Randevular;
+        dgvRandevular.Rows.Clear();
+        foreach (var r in liste.OrderBy(x => x.Tarih).ThenBy(x => x.Saat))
+        {
+            int i = dgvRandevular.Rows.Add(
+                r.Id, r.Tarih.ToString("dd.MM.yyyy"), r.Saat,
+                r.HastaAdSoyad, r.DoktorAdSoyad, r.Sikayet, r.Durum);
+
+            dgvRandevular.Rows[i].DefaultCellStyle.BackColor = r.Durum switch
+            {
+                RandevuDurumu.Onaylandi => Color.FromArgb(217, 237, 247),
+                RandevuDurumu.Tamamlandi => Color.FromArgb(220, 245, 220),
+                RandevuDurumu.IptalEdildi => Color.FromArgb(248, 215, 218),
+                _ => Color.White
+            };
+        }
+        lblToplam.Text = $"Toplam: {dgvRandevular.Rows.Count} randevu";
+    }
+
+    private void KuyrugaYazdir()
+    {
+        lstKuyruk.Items.Clear();
+        int sira = 1;
+        foreach (var r in VeriYonetici.BekleyenRandevuKuyrugu)
+        {
+            lstKuyruk.Items.Add($"{sira++}. {r.Tarih:dd.MM} {r.Saat} - {r.HastaAdSoyad}");
+        }
+        lblKuyrukSayi.Text = $"Bekleyen: {VeriYonetici.BekleyenRandevuKuyrugu.Count}";
+    }
+
+    private void FormuTemizle()
+    {
+        seciliId = null;
+        if (VeriYonetici.Hastalar.Count > 0) cmbHasta.SelectedIndex = 0;
+        if (VeriYonetici.Doktorlar.Count > 0) cmbDoktor.SelectedIndex = 0;
+        cmbDurum.SelectedIndex = 0;
+        dtpTarih.Value = DateTime.Today.AddDays(1);
+        txtSaat.Text = "10:00";
+        txtSikayet.Clear();
+        btnEkle.Enabled = true;
+        btnGuncelle.Enabled = false;
+        btnSil.Enabled = false;
+    }
+
+    private void btnEkle_Click(object? sender, EventArgs e)
+    {
+        if (cmbHasta.SelectedItem is not Hasta hasta || cmbDoktor.SelectedItem is not Doktor doktor)
+        {
+            MessageBox.Show("Hasta ve doktor seçimi zorunludur.", "Hata");
+            return;
+        }
+
+        var yeni = new Randevu
+        {
+            HastaTC = hasta.TC,
+            HastaAdSoyad = hasta.AdSoyad,
+            DoktorId = doktor.Id,
+            DoktorAdSoyad = doktor.AdSoyad,
+            Tarih = dtpTarih.Value.Date,
+            Saat = txtSaat.Text.Trim(),
+            Sikayet = txtSikayet.Text.Trim(),
+            Durum = Enum.Parse<RandevuDurumu>(cmbDurum.SelectedItem!.ToString()!)
+        };
+
+        try
+        {
+            VeriYonetici.RandevuEkle(yeni);
+            MessageBox.Show("Randevu eklendi.", "Başarılı");
+            FormuTemizle();
+            RandevulariListele();
+            KuyrugaYazdir();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Veritabanı hatası: " + ex.Message, "Hata",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void btnGuncelle_Click(object? sender, EventArgs e)
+    {
+        if (seciliId == null) return;
+        var randevu = VeriYonetici.Randevular.FirstOrDefault(x => x.Id == seciliId);
+        if (randevu == null) return;
+
+        if (cmbHasta.SelectedItem is Hasta hasta)
+        {
+            randevu.HastaTC = hasta.TC;
+            randevu.HastaAdSoyad = hasta.AdSoyad;
+        }
+        if (cmbDoktor.SelectedItem is Doktor doktor)
+        {
+            randevu.DoktorId = doktor.Id;
+            randevu.DoktorAdSoyad = doktor.AdSoyad;
+        }
+        randevu.Tarih = dtpTarih.Value.Date;
+        randevu.Saat = txtSaat.Text.Trim();
+        randevu.Sikayet = txtSikayet.Text.Trim();
+        randevu.Durum = Enum.Parse<RandevuDurumu>(cmbDurum.SelectedItem!.ToString()!);
+
+        try
+        {
+            VeriYonetici.RandevuGuncelle(randevu);
+            MessageBox.Show("Randevu güncellendi.", "Başarılı");
+            FormuTemizle();
+            RandevulariListele();
+            KuyrugaYazdir();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Veritabanı hatası: " + ex.Message, "Hata",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void btnSil_Click(object? sender, EventArgs e)
+    {
+        if (seciliId == null) return;
+        if (MessageBox.Show("Randevu silinecek. Onaylıyor musunuz?", "Onay",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+        try
+        {
+            VeriYonetici.RandevuSil(seciliId.Value);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Veritabanı hatası: " + ex.Message, "Hata",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+        FormuTemizle();
+        RandevulariListele();
+        KuyrugaYazdir();
+    }
+
+    private void btnSiradakiCagir_Click(object? sender, EventArgs e)
+    {
+        var siradaki = VeriYonetici.KuyrukdanSiradakiCagir();
+        if (siradaki == null)
+        {
+            MessageBox.Show("Sırada bekleyen randevu yok.", "Bilgi");
+            return;
+        }
+
+        MessageBox.Show(
+            $"Sıradaki hasta çağrıldı:\n\n{siradaki.HastaAdSoyad}\n" +
+            $"Doktor: {siradaki.DoktorAdSoyad}\n" +
+            $"Saat: {siradaki.Tarih:dd.MM.yyyy} {siradaki.Saat}",
+            "Sıradaki Hasta", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+        RandevulariListele();
+        KuyrugaYazdir();
+    }
+
+    private void btnFiltrele_Click(object? sender, EventArgs e)
+    {
+        var sonuclar = VeriYonetici.Randevular.AsEnumerable();
+
+        var bas = dtpFiltreBaslangic.Value.Date;
+        var bit = dtpFiltreBitis.Value.Date;
+        sonuclar = sonuclar.Where(r => r.Tarih >= bas && r.Tarih <= bit);
+
+        var durumStr = cmbFiltreDurum.SelectedItem?.ToString() ?? "Tümü";
+        if (durumStr != "Tümü")
+        {
+            var durum = Enum.Parse<RandevuDurumu>(durumStr);
+            sonuclar = sonuclar.Where(r => r.Durum == durum);
+        }
+
+        if (!string.IsNullOrWhiteSpace(txtAra.Text))
+        {
+            var k = txtAra.Text.ToLower();
+            sonuclar = sonuclar.Where(r =>
+                r.HastaAdSoyad.ToLower().Contains(k) ||
+                r.DoktorAdSoyad.ToLower().Contains(k) ||
+                r.Sikayet.ToLower().Contains(k));
+        }
+
+        RandevulariListele(sonuclar);
+    }
+
+    private void btnTumunuGoster_Click(object? sender, EventArgs e)
+    {
+        txtAra.Clear();
+        cmbFiltreDurum.SelectedIndex = 0;
+        RandevulariListele();
+    }
+
+    private void dgvRandevular_CellClick(object? sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0) return;
+        var idStr = dgvRandevular.Rows[e.RowIndex].Cells[0].Value?.ToString();
+        if (!int.TryParse(idStr, out int id)) return;
+
+        var r = VeriYonetici.Randevular.FirstOrDefault(x => x.Id == id);
+        if (r == null) return;
+
+        seciliId = r.Id;
+        cmbHasta.SelectedValue = r.HastaTC;
+        cmbDoktor.SelectedValue = r.DoktorId;
+        dtpTarih.Value = r.Tarih;
+        txtSaat.Text = r.Saat;
+        txtSikayet.Text = r.Sikayet;
+        cmbDurum.SelectedItem = r.Durum.ToString();
+
+        btnEkle.Enabled = false;
+        btnGuncelle.Enabled = true;
+        btnSil.Enabled = true;
+    }
+
+    private void btnYeni_Click(object? sender, EventArgs e) => FormuTemizle();
+}
