@@ -10,6 +10,7 @@ partial class HastaPaneliForm
     private Button btnYeniRandevu = null!;
     private Button btnIptal = null!;
     private Button btnYenile = null!;
+    private Button btnSifreDegistir = null!;
     private TabControl tabKontrol = null!;
     private TabPage tabRandevular = null!;
     private TabPage tabTedaviler = null!;
@@ -34,6 +35,7 @@ partial class HastaPaneliForm
         btnYeniRandevu = new Button();
         btnIptal = new Button();
         btnYenile = new Button();
+        btnSifreDegistir = new Button();
         tabKontrol = new TabControl();
         tabRandevular = new TabPage();
         tabTedaviler = new TabPage();
@@ -105,6 +107,17 @@ partial class HastaPaneliForm
         btnYenile.Font = new Font("Segoe UI", 10F);
         btnYenile.Cursor = Cursors.Hand;
         btnYenile.Click += btnYenile_Click;
+
+        btnSifreDegistir.Text = "🔑  Şifre Değiştir";
+        btnSifreDegistir.Location = new Point(565, 110);
+        btnSifreDegistir.Size = new Size(180, 45);
+        btnSifreDegistir.BackColor = Color.FromArgb(255, 183, 3);
+        btnSifreDegistir.ForeColor = Color.White;
+        btnSifreDegistir.FlatStyle = FlatStyle.Flat;
+        btnSifreDegistir.FlatAppearance.BorderSize = 0;
+        btnSifreDegistir.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        btnSifreDegistir.Cursor = Cursors.Hand;
+        btnSifreDegistir.Click += btnSifreDegistir_Click;
 
         // TabControl
         tabKontrol.Location = new Point(15, 170);
@@ -193,6 +206,7 @@ partial class HastaPaneliForm
         ClientSize = new Size(1135, 695);
         BackColor = Color.FromArgb(202, 240, 248);
         Controls.Add(tabKontrol);
+        Controls.Add(btnSifreDegistir);
         Controls.Add(btnYenile);
         Controls.Add(btnIptal);
         Controls.Add(btnYeniRandevu);

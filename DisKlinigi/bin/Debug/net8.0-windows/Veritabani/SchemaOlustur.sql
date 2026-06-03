@@ -102,6 +102,38 @@ BEGIN
 END
 GO
 
+-- DOKTOR ÇALIŞMA SAATLERİ
+IF OBJECT_ID('dbo.DoktorCalismaSaati', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.DoktorCalismaSaati
+    (
+        Id              INT IDENTITY(1,1) PRIMARY KEY,
+        DoktorId        INT NOT NULL,
+        GunNo           INT NOT NULL,  -- 1=Pzt .. 7=Paz
+        CalisiyorMu     BIT NOT NULL DEFAULT 1,
+        BaslangicSaat   NVARCHAR(10) NOT NULL DEFAULT '09:00',
+        BitisSaat       NVARCHAR(10) NOT NULL DEFAULT '17:00',
+        CONSTRAINT FK_DCS_Doktor FOREIGN KEY (DoktorId) REFERENCES dbo.Doktorlar(Id) ON DELETE CASCADE,
+        CONSTRAINT UQ_DCS UNIQUE (DoktorId, GunNo)
+    );
+END
+GO
+
+-- DOKTOR İZİN / TATİL
+IF OBJECT_ID('dbo.DoktorIzin', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.DoktorIzin
+    (
+        Id              INT IDENTITY(1,1) PRIMARY KEY,
+        DoktorId        INT NOT NULL,
+        BaslangicTarihi DATE NOT NULL,
+        BitisTarihi     DATE NOT NULL,
+        Aciklama        NVARCHAR(200) NULL,
+        CONSTRAINT FK_DI_Doktor FOREIGN KEY (DoktorId) REFERENCES dbo.Doktorlar(Id) ON DELETE CASCADE
+    );
+END
+GO
+
 -- TEDAVİLER
 IF OBJECT_ID('dbo.Tedaviler', 'U') IS NULL
 BEGIN
@@ -137,6 +169,18 @@ BEGIN
     -- Mevcut doktorlara kullanıcı bilgisi yok ise ata
     UPDATE dbo.Doktorlar SET KullaniciAdi = LOWER(LEFT(Ad,1) + Soyad COLLATE Turkish_CI_AI), Sifre = N'1234'
     WHERE KullaniciAdi IS NULL OR Sifre IS NULL;
+END
+GO
+
+-- Doktor çalışma saatleri için varsayılan (Pzt-Cum çalışır, hafta sonu çalışmaz)
+IF NOT EXISTS (SELECT 1 FROM dbo.DoktorCalismaSaati)
+BEGIN
+    INSERT INTO dbo.DoktorCalismaSaati (DoktorId, GunNo, CalisiyorMu, BaslangicSaat, BitisSaat)
+    SELECT d.Id, n.GunNo,
+           CASE WHEN n.GunNo <= 5 THEN 1 ELSE 0 END,
+           '09:00', '17:00'
+    FROM dbo.Doktorlar d
+    CROSS JOIN (VALUES (1),(2),(3),(4),(5),(6),(7)) n(GunNo);
 END
 GO
 

@@ -11,6 +11,9 @@ public partial class RandevuAlForm : Form
     {
         InitializeComponent();
 
+        // Yönetici tarafında değişiklik olduysa son hâli almak için yeniden yükle
+        try { VeriYonetici.TumVeriyiYukle(); } catch { /* yine de devam */ }
+
         cmbDoktor.DataSource = VeriYonetici.Doktorlar.ToList();
         cmbDoktor.DisplayMember = "AdSoyad";
         cmbDoktor.ValueMember = "Id";
@@ -36,11 +39,30 @@ public partial class RandevuAlForm : Form
         if (cmbDoktor.SelectedItem is not Doktor doktor) return;
         var tarih = dtpTarih.Value.Date;
 
-        if (!TakvimYardimcisi.CalismaGunuMu(tarih))
+        // 1) Doktor o gün çalışıyor mu? (haftalık program + izin/tatil)
+        if (!TakvimYardimcisi.DoktorCalisiyorMu(doktor.Id, tarih, out string sebep))
         {
             var lbl = new Label
             {
-                Text = "⚠ Hafta sonu — klinik kapalıdır. Lütfen hafta içi bir gün seçin.",
+                Text = "⛔  " + sebep + "\n\nLütfen başka bir tarih seçin.",
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(200, 50, 50),
+                Size = new Size(700, 100),
+                Location = new Point(10, 20),
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+            pnlSlotlar.Controls.Add(lbl);
+            lblIstatistik.Text = "Toplam: 0   |   Dolu: 0   |   Boş: 0";
+            return;
+        }
+
+        // 2) Doktorun o güne özel çalışma saatleri (örn 09:00-13:00)
+        var tumSaatler = TakvimYardimcisi.DoktorunSaatleri(doktor.Id, tarih);
+        if (tumSaatler.Count == 0)
+        {
+            var lbl = new Label
+            {
+                Text = "Bu gün için doktorun çalışma saati tanımlı değil.",
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(200, 50, 50),
                 Size = new Size(700, 80),
@@ -48,15 +70,30 @@ public partial class RandevuAlForm : Form
                 TextAlign = ContentAlignment.MiddleCenter
             };
             pnlSlotlar.Controls.Add(lbl);
-            (int top, int dolu, int bos) = (0, 0, 0);
-            lblIstatistik.Text = $"Toplam: {top}   |   Dolu: {dolu}   |   Boş: {bos}";
+            lblIstatistik.Text = "Toplam: 0   |   Dolu: 0   |   Boş: 0";
             return;
         }
 
-        var tumSaatler = TakvimYardimcisi.TumSaatDilimleri();
         var doluSaatler = TakvimYardimcisi.DoluSaatler(doktor.Id, tarih);
 
-        int x = 10, y = 10;
+        // Çalışma aralığı bilgisini panel başlığında göster
+        var prog = VeriYonetici.DoktorCalismaSaatleri
+            .FirstOrDefault(s => s.DoktorId == doktor.Id && s.GunNo == TakvimYardimcisi.GunNoBul(tarih));
+        if (prog != null)
+        {
+            var bilgi = new Label
+            {
+                Text = $"📌  {prog.GunAdi} günü çalışma saatleri: {prog.BaslangicSaat} – {prog.BitisSaat}",
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(3, 4, 94),
+                Size = new Size(680, 25),
+                Location = new Point(10, 5),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            pnlSlotlar.Controls.Add(bilgi);
+        }
+
+        int x = 10, y = 40; // Çalışma saati bilgisi için yukarıda yer bırak
         const int genislik = 105, yukseklik = 45, bosluk = 8;
         int sutunSayisi = 6;
 
@@ -64,6 +101,7 @@ public partial class RandevuAlForm : Form
         {
             var saat = tumSaatler[i];
             bool dolu = doluSaatler.Contains(saat);
+            bool gecmis = TakvimYardimcisi.GecmisSaatMi(tarih, saat);
 
             var btn = new Button
             {
@@ -73,10 +111,18 @@ public partial class RandevuAlForm : Form
                 Location = new Point(x, y),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-                Cursor = dolu ? Cursors.No : Cursors.Hand
+                Cursor = (dolu || gecmis) ? Cursors.No : Cursors.Hand
             };
 
-            if (dolu)
+            if (gecmis)
+            {
+                btn.BackColor = Color.FromArgb(233, 236, 239);
+                btn.ForeColor = Color.Gray;
+                btn.Text = saat + " ⏱";
+                btn.Enabled = false;
+                btn.FlatAppearance.BorderColor = Color.Silver;
+            }
+            else if (dolu)
             {
                 btn.BackColor = Color.FromArgb(248, 215, 218);
                 btn.ForeColor = Color.FromArgb(150, 30, 40);

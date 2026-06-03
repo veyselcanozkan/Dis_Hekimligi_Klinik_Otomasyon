@@ -170,15 +170,25 @@ public partial class DoktorPaneliForm : Form
         var r = VeriYonetici.Randevular.FirstOrDefault(x => x.Id == id);
         if (r == null) return;
 
-        r.Durum = RandevuDurumu.Tamamlandi;
-        try
+        if (r.Durum == RandevuDurumu.Tamamlandi)
         {
-            VeriYonetici.RandevuGuncelle(r);
+            MessageBox.Show("Bu randevu zaten tamamlanmış.", "Bilgi");
+            return;
+        }
+        if (r.Durum == RandevuDurumu.IptalEdildi)
+        {
+            MessageBox.Show("İptal edilmiş bir randevu tamamlanamaz.", "Uyarı");
+            return;
+        }
+
+        // Tedavi kodu + ücret ekranını aç
+        using var form = new RandevuTamamlaForm(r);
+        if (form.ShowDialog(this) == DialogResult.OK)
+        {
             BugunuYukle();
             TakvimiYukle();
             IstatistikleriYukle();
         }
-        catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
     }
 
     private void btnOnayla_Click(object? sender, EventArgs e)

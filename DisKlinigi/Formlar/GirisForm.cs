@@ -39,6 +39,9 @@ public partial class GirisForm : Form
             lblIpucu.Text = "Yönetici: admin / admin";
         }
 
+        // "Yeni Hasta Kaydı Oluşturun" linki sadece Hasta sekmesinde görünür
+        lnkKayitOl.Visible = (tip == KullaniciTipi.Hasta);
+
         txtKullanici.Clear();
         txtSifre.Clear();
         SecilenTip = tip;

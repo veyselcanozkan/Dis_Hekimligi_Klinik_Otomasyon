@@ -95,4 +95,19 @@ public static class HastaRepo
         cmd.Parameters.AddWithValue("@tc", tc);
         cmd.ExecuteNonQuery();
     }
+
+    public static bool SifreDegistir(string tc, string eskiSifre, string yeniSifre)
+    {
+        using var con = Veritabani.BaglantiAc();
+        using var kontrol = new SqlCommand("SELECT COUNT(*) FROM dbo.Hastalar WHERE TC=@tc AND Sifre=@s", con);
+        kontrol.Parameters.AddWithValue("@tc", tc);
+        kontrol.Parameters.AddWithValue("@s", eskiSifre);
+        if ((int)kontrol.ExecuteScalar() == 0) return false;
+
+        using var cmd = new SqlCommand("UPDATE dbo.Hastalar SET Sifre=@y WHERE TC=@tc", con);
+        cmd.Parameters.AddWithValue("@y", yeniSifre);
+        cmd.Parameters.AddWithValue("@tc", tc);
+        cmd.ExecuteNonQuery();
+        return true;
+    }
 }

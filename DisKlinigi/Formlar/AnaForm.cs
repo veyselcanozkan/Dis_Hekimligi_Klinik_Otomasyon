@@ -44,6 +44,29 @@ public partial class AnaForm : Form
         SaatGuncelle();
     }
 
+    private void btnDoktorYonetimi_Click(object? sender, EventArgs e)
+    {
+        using var form = new DoktorYonetimForm();
+        form.ShowDialog(this);
+        VeriYonetici.TumVeriyiYukle();
+        SaatGuncelle();
+    }
+
+    private void btnDoktorProgrami_Click(object? sender, EventArgs e)
+    {
+        using var form = new DoktorProgramiForm();
+        form.ShowDialog(this);
+        VeriYonetici.TumVeriyiYukle();
+        SaatGuncelle();
+    }
+
+    private void btnRaporlar_Click(object? sender, EventArgs e)
+    {
+        using var form = new RaporForm();
+        form.ShowDialog(this);
+        SaatGuncelle();
+    }
+
     private void btnCikis_Click(object? sender, EventArgs e)
     {
         if (MessageBox.Show("Çıkmak istediğinize emin misiniz?", "Çıkış",

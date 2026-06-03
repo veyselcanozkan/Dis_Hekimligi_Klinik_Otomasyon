@@ -14,6 +14,8 @@ public static class VeriYonetici
     public static Dictionary<string, int> TedaviKodlari { get; private set; } = new();
     public static Dictionary<string, decimal> TedaviFiyatlari { get; private set; } = new();
 
+    public static List<DoktorCalismaSaati> DoktorCalismaSaatleri { get; private set; } = new();
+
     public static Queue<Randevu> BekleyenRandevuKuyrugu { get; } = new();
     public static Stack<Hasta> SilinenHastalar { get; } = new();
     public static Stack<Randevu> SilinenRandevular { get; } = new();
@@ -29,6 +31,9 @@ public static class VeriYonetici
         var (kodlar, fiyatlar) = TedaviRepo.KodlariYukle();
         TedaviKodlari = kodlar;
         TedaviFiyatlari = fiyatlar;
+
+        try { DoktorCalismaSaatleri = DoktorProgramRepo.CalismaSaatleri(); }
+        catch { DoktorCalismaSaatleri = new List<DoktorCalismaSaati>(); }
 
         BekleyenRandevuKuyrugu.Clear();
         foreach (var r in Randevular.Where(r => r.Durum == RandevuDurumu.Bekliyor)
@@ -83,9 +88,73 @@ public static class VeriYonetici
         return hasta;
     }
 
+    // ---- Doktor işlemleri ----
+    public static Doktor? DoktorBul(int id) =>
+        Doktorlar.FirstOrDefault(d => d.Id == id);
+
+    public static void DoktorEkle(Doktor d)
+    {
+        if (DoktorRepo.KullaniciAdiVarMi(d.KullaniciAdi))
+            throw new InvalidOperationException("Bu kullanıcı adı zaten kullanılıyor.");
+        d.Id = DoktorRepo.Ekle(d);
+        Doktorlar.Add(d);
+        DoktorCalismaSaatleri = DoktorProgramRepo.CalismaSaatleri();
+    }
+
+    public static void DoktorGuncelle(Doktor d)
+    {
+        if (DoktorRepo.KullaniciAdiVarMi(d.KullaniciAdi, d.Id))
+            throw new InvalidOperationException("Bu kullanıcı adı başka bir doktorda kullanılıyor.");
+        DoktorRepo.Guncelle(d);
+    }
+
+    public static void DoktorSil(int id, bool randevulariSil = false)
+    {
+        var aktifRandevu = DoktorRepo.AktifRandevuSayisi(id);
+        if (aktifRandevu > 0 && !randevulariSil)
+            throw new InvalidOperationException(
+                $"Bu doktorun {aktifRandevu} adet aktif (bekleyen/onaylı) randevusu var. " +
+                "Önce randevuları iptal edin veya 'randevuları da sil' seçeneğini kullanın.");
+
+        DoktorRepo.Sil(id, randevulariSil);
+        var hafiza = DoktorBul(id);
+        if (hafiza != null) Doktorlar.Remove(hafiza);
+
+        if (randevulariSil)
+            Randevular.RemoveAll(r => r.DoktorId == id);
+
+        DoktorCalismaSaatleri = DoktorProgramRepo.CalismaSaatleri();
+    }
+
     // ---- Randevu işlemleri ----
     public static void RandevuEkle(Randevu r)
     {
+        // Geçmiş tarih/saat engeli
+        if (r.Tarih.Date < DateTime.Today)
+            throw new InvalidOperationException("Geçmiş bir tarihe randevu alınamaz.");
+        if (TakvimYardimcisi.GecmisSaatMi(r.Tarih, r.Saat))
+            throw new InvalidOperationException("Bugünün geçmiş bir saatine randevu alınamaz.");
+
+        // Doktor o gün çalışıyor mu?
+        if (!TakvimYardimcisi.DoktorCalisiyorMu(r.DoktorId, r.Tarih, out var sebep))
+            throw new InvalidOperationException(sebep);
+
+        // Saat doktorun çalışma saati aralığında mı?
+        var doktorSaatleri = TakvimYardimcisi.DoktorunSaatleri(r.DoktorId, r.Tarih);
+        if (!doktorSaatleri.Contains(r.Saat))
+            throw new InvalidOperationException(
+                $"Seçilen saat ({r.Saat}) doktorun çalışma saatleri dışında.");
+
+        // Aynı doktor + aynı saat dolu mu?
+        if (TakvimYardimcisi.RandevuBul(r.DoktorId, r.Tarih, r.Saat) != null)
+            throw new InvalidOperationException("Bu doktorun bu saati zaten dolu.");
+
+        // Hastanın aynı saatte başka doktorla randevusu var mı?
+        var cakisan = TakvimYardimcisi.HastaninCakisanRandevusu(r.HastaTC, r.Tarih, r.Saat);
+        if (cakisan != null)
+            throw new InvalidOperationException(
+                $"Aynı saatte başka bir randevunuz var: {cakisan.DoktorAdSoyad} ({cakisan.Tarih:dd.MM.yyyy} {cakisan.Saat})");
+
         r.Id = RandevuRepo.Ekle(r);
         Randevular.Add(r);
         if (r.Durum == RandevuDurumu.Bekliyor)

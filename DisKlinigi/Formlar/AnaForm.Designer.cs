@@ -13,6 +13,9 @@ partial class AnaForm
     private Button btnHastaKayit = null!;
     private Button btnRandevuListeleme = null!;
     private Button btnTedaviGecmisi = null!;
+    private Button btnDoktorYonetimi = null!;
+    private Button btnDoktorProgrami = null!;
+    private Button btnRaporlar = null!;
     private Button btnCikis = null!;
     private System.Windows.Forms.Timer ozetTimer = null!;
 
@@ -35,6 +38,9 @@ partial class AnaForm
         btnHastaKayit = new Button();
         btnRandevuListeleme = new Button();
         btnTedaviGecmisi = new Button();
+        btnDoktorYonetimi = new Button();
+        btnDoktorProgrami = new Button();
+        btnRaporlar = new Button();
         btnCikis = new Button();
         ozetTimer = new System.Windows.Forms.Timer(components);
 
@@ -91,65 +97,114 @@ partial class AnaForm
         pnlOrta.BackColor = Color.FromArgb(202, 240, 248);
         pnlOrta.Padding = new Padding(40, 30, 40, 30);
         pnlOrta.Controls.Add(btnCikis);
+        pnlOrta.Controls.Add(btnRaporlar);
+        pnlOrta.Controls.Add(btnDoktorProgrami);
+        pnlOrta.Controls.Add(btnDoktorYonetimi);
         pnlOrta.Controls.Add(btnTedaviGecmisi);
         pnlOrta.Controls.Add(btnRandevuListeleme);
         pnlOrta.Controls.Add(btnHastaKayit);
 
-        // btnHastaKayit
+        // 3 sütun x 3 satır yerleşim (her buton 240x80)
+        int col1 = 40, col2 = 295, col3 = 550;
+        int row1 = 15, row2 = 110, row3 = 205;
+        Size btnBoyut = new Size(240, 80);
+
+        // SATIR 1: Hasta Kayıt | Doktor Yönetimi | Randevular
         btnHastaKayit.Text = "👤  HASTA KAYIT";
-        btnHastaKayit.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+        btnHastaKayit.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         btnHastaKayit.BackColor = Color.White;
         btnHastaKayit.ForeColor = Color.FromArgb(0, 119, 182);
         btnHastaKayit.FlatStyle = FlatStyle.Flat;
         btnHastaKayit.FlatAppearance.BorderColor = Color.FromArgb(0, 119, 182);
         btnHastaKayit.FlatAppearance.BorderSize = 2;
-        btnHastaKayit.Size = new Size(320, 90);
-        btnHastaKayit.Location = new Point(60, 50);
+        btnHastaKayit.Size = btnBoyut;
+        btnHastaKayit.Location = new Point(col1, row1);
         btnHastaKayit.Cursor = Cursors.Hand;
         btnHastaKayit.Click += btnHastaKayit_Click;
         btnHastaKayit.MouseEnter += Buton_MouseEnter;
         btnHastaKayit.MouseLeave += Buton_MouseLeave;
 
-        // btnRandevuListeleme
-        btnRandevuListeleme.Text = "📅  RANDEVU LİSTELEME";
-        btnRandevuListeleme.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+        btnDoktorYonetimi.Text = "🩺  DOKTOR YÖNETİMİ";
+        btnDoktorYonetimi.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        btnDoktorYonetimi.BackColor = Color.White;
+        btnDoktorYonetimi.ForeColor = Color.FromArgb(0, 119, 182);
+        btnDoktorYonetimi.FlatStyle = FlatStyle.Flat;
+        btnDoktorYonetimi.FlatAppearance.BorderColor = Color.FromArgb(0, 119, 182);
+        btnDoktorYonetimi.FlatAppearance.BorderSize = 2;
+        btnDoktorYonetimi.Size = btnBoyut;
+        btnDoktorYonetimi.Location = new Point(col2, row1);
+        btnDoktorYonetimi.Cursor = Cursors.Hand;
+        btnDoktorYonetimi.Click += btnDoktorYonetimi_Click;
+        btnDoktorYonetimi.MouseEnter += Buton_MouseEnter;
+        btnDoktorYonetimi.MouseLeave += Buton_MouseLeave;
+
+        btnRandevuListeleme.Text = "📅  RANDEVULAR";
+        btnRandevuListeleme.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         btnRandevuListeleme.BackColor = Color.White;
         btnRandevuListeleme.ForeColor = Color.FromArgb(0, 119, 182);
         btnRandevuListeleme.FlatStyle = FlatStyle.Flat;
         btnRandevuListeleme.FlatAppearance.BorderColor = Color.FromArgb(0, 119, 182);
         btnRandevuListeleme.FlatAppearance.BorderSize = 2;
-        btnRandevuListeleme.Size = new Size(320, 90);
-        btnRandevuListeleme.Location = new Point(400, 50);
+        btnRandevuListeleme.Size = btnBoyut;
+        btnRandevuListeleme.Location = new Point(col3, row1);
         btnRandevuListeleme.Cursor = Cursors.Hand;
         btnRandevuListeleme.Click += btnRandevuListeleme_Click;
         btnRandevuListeleme.MouseEnter += Buton_MouseEnter;
         btnRandevuListeleme.MouseLeave += Buton_MouseLeave;
 
-        // btnTedaviGecmisi
+        // SATIR 2: Tedavi Geçmişi | Doktor Programı | Raporlar
         btnTedaviGecmisi.Text = "📋  TEDAVİ GEÇMİŞİ";
-        btnTedaviGecmisi.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+        btnTedaviGecmisi.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         btnTedaviGecmisi.BackColor = Color.White;
         btnTedaviGecmisi.ForeColor = Color.FromArgb(0, 119, 182);
         btnTedaviGecmisi.FlatStyle = FlatStyle.Flat;
         btnTedaviGecmisi.FlatAppearance.BorderColor = Color.FromArgb(0, 119, 182);
         btnTedaviGecmisi.FlatAppearance.BorderSize = 2;
-        btnTedaviGecmisi.Size = new Size(320, 90);
-        btnTedaviGecmisi.Location = new Point(60, 170);
+        btnTedaviGecmisi.Size = btnBoyut;
+        btnTedaviGecmisi.Location = new Point(col1, row2);
         btnTedaviGecmisi.Cursor = Cursors.Hand;
         btnTedaviGecmisi.Click += btnTedaviGecmisi_Click;
         btnTedaviGecmisi.MouseEnter += Buton_MouseEnter;
         btnTedaviGecmisi.MouseLeave += Buton_MouseLeave;
 
-        // btnCikis
+        btnDoktorProgrami.Text = "📅  DOKTOR PROGRAMI";
+        btnDoktorProgrami.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        btnDoktorProgrami.BackColor = Color.White;
+        btnDoktorProgrami.ForeColor = Color.FromArgb(0, 119, 182);
+        btnDoktorProgrami.FlatStyle = FlatStyle.Flat;
+        btnDoktorProgrami.FlatAppearance.BorderColor = Color.FromArgb(0, 119, 182);
+        btnDoktorProgrami.FlatAppearance.BorderSize = 2;
+        btnDoktorProgrami.Size = btnBoyut;
+        btnDoktorProgrami.Location = new Point(col2, row2);
+        btnDoktorProgrami.Cursor = Cursors.Hand;
+        btnDoktorProgrami.Click += btnDoktorProgrami_Click;
+        btnDoktorProgrami.MouseEnter += Buton_MouseEnter;
+        btnDoktorProgrami.MouseLeave += Buton_MouseLeave;
+
+        btnRaporlar.Text = "📊  RAPORLAR";
+        btnRaporlar.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        btnRaporlar.BackColor = Color.White;
+        btnRaporlar.ForeColor = Color.FromArgb(0, 119, 182);
+        btnRaporlar.FlatStyle = FlatStyle.Flat;
+        btnRaporlar.FlatAppearance.BorderColor = Color.FromArgb(0, 119, 182);
+        btnRaporlar.FlatAppearance.BorderSize = 2;
+        btnRaporlar.Size = btnBoyut;
+        btnRaporlar.Location = new Point(col3, row2);
+        btnRaporlar.Cursor = Cursors.Hand;
+        btnRaporlar.Click += btnRaporlar_Click;
+        btnRaporlar.MouseEnter += Buton_MouseEnter;
+        btnRaporlar.MouseLeave += Buton_MouseLeave;
+
+        // SATIR 3: (boş)  |  Çıkış  |  (boş)
         btnCikis.Text = "🚪  ÇIKIŞ";
-        btnCikis.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+        btnCikis.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         btnCikis.BackColor = Color.White;
         btnCikis.ForeColor = Color.FromArgb(200, 50, 50);
         btnCikis.FlatStyle = FlatStyle.Flat;
         btnCikis.FlatAppearance.BorderColor = Color.FromArgb(200, 50, 50);
         btnCikis.FlatAppearance.BorderSize = 2;
-        btnCikis.Size = new Size(320, 90);
-        btnCikis.Location = new Point(400, 170);
+        btnCikis.Size = btnBoyut;
+        btnCikis.Location = new Point(col2, row3);
         btnCikis.Cursor = Cursors.Hand;
         btnCikis.Click += btnCikis_Click;
 
@@ -160,7 +215,7 @@ partial class AnaForm
         // AnaForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(800, 500);
+        ClientSize = new Size(880, 510);
         Controls.Add(pnlOrta);
         Controls.Add(pnlAlt);
         Controls.Add(pnlUst);

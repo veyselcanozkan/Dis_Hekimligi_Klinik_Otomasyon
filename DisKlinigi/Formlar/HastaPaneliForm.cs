@@ -120,6 +120,12 @@ public partial class HastaPaneliForm : Form
         TedavileriYukle();
     }
 
+    private void btnSifreDegistir_Click(object? sender, EventArgs e)
+    {
+        using var f = new SifreDegistirForm();
+        f.ShowDialog(this);
+    }
+
     private void btnCikis_Click(object? sender, EventArgs e)
     {
         if (MessageBox.Show("Çıkış yapmak istediğinize emin misiniz?", "Onay",

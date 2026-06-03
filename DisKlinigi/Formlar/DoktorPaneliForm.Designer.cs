@@ -210,7 +210,7 @@ partial class DoktorPaneliForm
         btnOnayla.Cursor = Cursors.Hand;
         btnOnayla.Click += btnOnayla_Click;
 
-        btnTamamla.Text = "✓✓ Tamamla";
+        btnTamamla.Text = "✓✓ Tedavi Gir & Tamamla";
         btnTamamla.Location = new Point(155, 460);
         btnTamamla.Size = new Size(160, 40);
         btnTamamla.BackColor = Color.FromArgb(40, 167, 69);
