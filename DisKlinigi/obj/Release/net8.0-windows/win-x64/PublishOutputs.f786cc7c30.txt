@@ -1,0 +1,3 @@
+C:\Users\EXCALIBUR\OneDrive - uludag.edu.tr\Masaüstü\Görsel_Proje\DisKlinigi\bin\Release\net8.0-windows\win-x64\publish\DisKlinigiRandevuSistemi.pdb
+C:\Users\EXCALIBUR\OneDrive - uludag.edu.tr\Masaüstü\Görsel_Proje\DisKlinigi\bin\Release\net8.0-windows\win-x64\publish\Veritabani\SchemaOlustur.sql
+C:\Users\EXCALIBUR\OneDrive - uludag.edu.tr\Masaüstü\Görsel_Proje\DisKlinigi\bin\Release\net8.0-windows\win-x64\publish\DisKlinigiRandevuSistemi.exe

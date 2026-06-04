@@ -163,6 +163,43 @@ public static class VeriYonetici
 
     public static void RandevuGuncelle(Randevu r)
     {
+        // Tamamlanan / iptal edilen randevuların durum dışı bilgileri değiştirilmesin diye
+        // sadece "aktif" (Bekliyor/Onaylandi) ya da yeni saat değişikliği yapılan durumlarda
+        // çakışma kontrollerini çalıştırıyoruz.
+
+        // Geçmiş tarih/saat engeli (sadece aktif randevu için)
+        if (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+        {
+            if (r.Tarih.Date < DateTime.Today)
+                throw new InvalidOperationException("Randevu geçmiş bir tarihe taşınamaz.");
+            if (TakvimYardimcisi.GecmisSaatMi(r.Tarih, r.Saat))
+                throw new InvalidOperationException("Bugünün geçmiş bir saatine randevu taşınamaz.");
+
+            if (!TakvimYardimcisi.DoktorCalisiyorMu(r.DoktorId, r.Tarih, out var sebep))
+                throw new InvalidOperationException(sebep);
+
+            var doktorSaatleri = TakvimYardimcisi.DoktorunSaatleri(r.DoktorId, r.Tarih);
+            if (!doktorSaatleri.Contains(r.Saat))
+                throw new InvalidOperationException(
+                    $"Seçilen saat ({r.Saat}) doktorun çalışma saatleri dışında.");
+
+            // Aynı saat dolu mu? (kendisi hariç)
+            var ayniSaat = Randevular.FirstOrDefault(x =>
+                x.Id != r.Id &&
+                x.DoktorId == r.DoktorId &&
+                x.Tarih.Date == r.Tarih.Date &&
+                x.Saat == r.Saat &&
+                x.Durum != RandevuDurumu.IptalEdildi);
+            if (ayniSaat != null)
+                throw new InvalidOperationException("Bu doktorun bu saati zaten dolu.");
+
+            // Hastanın başka doktorla çakışması (kendisi hariç)
+            var cakisan = TakvimYardimcisi.HastaninCakisanRandevusu(r.HastaTC, r.Tarih, r.Saat, r.Id);
+            if (cakisan != null)
+                throw new InvalidOperationException(
+                    $"Bu hastanın aynı saatte başka randevusu var: {cakisan.DoktorAdSoyad}");
+        }
+
         RandevuRepo.Guncelle(r);
     }
 
@@ -194,6 +231,81 @@ public static class VeriYonetici
     {
         t.Id = TedaviRepo.Ekle(t);
         Tedaviler.Add(t);
+
+        // Manuel girilen tedaviler için randevu senkronizasyonu:
+        // - Aynı hasta/doktor/tarih için aktif randevu varsa "Tamamlandı"ya çek
+        // - Yoksa Tamamlandı durumunda bir randevu oluştur
+        // Böylece raporlardaki "Tamamlanan Randevu" / "Tamamlanan Hasta" sayıları da artar.
+        TedaviIcinRandevuSenkronla(t);
+    }
+
+    private static void TedaviIcinRandevuSenkronla(Tedavi t)
+    {
+        var doktor = Doktorlar.FirstOrDefault(d => d.AdSoyad == t.DoktorAdSoyad);
+        if (doktor == null) return;
+
+        // 1) Eşleşen aktif randevu var mı?
+        var mevcut = Randevular.FirstOrDefault(r =>
+            r.HastaTC == t.HastaTC &&
+            r.DoktorId == doktor.Id &&
+            r.Tarih.Date == t.Tarih.Date &&
+            r.Durum != RandevuDurumu.IptalEdildi &&
+            r.Durum != RandevuDurumu.Tamamlandi);
+
+        if (mevcut != null)
+        {
+            mevcut.Durum = RandevuDurumu.Tamamlandi;
+            RandevuRepo.Guncelle(mevcut);
+            return;
+        }
+
+        // 2) Yoksa yeni "Tamamlandı" randevusu oluştur
+        var saat = BosSaatBul(doktor.Id, t.Tarih);
+        var yeni = new Randevu
+        {
+            HastaTC = t.HastaTC,
+            HastaAdSoyad = t.HastaAdSoyad,
+            DoktorId = doktor.Id,
+            DoktorAdSoyad = t.DoktorAdSoyad,
+            Tarih = t.Tarih,
+            Saat = saat,
+            Sikayet = $"(Manuel tedavi: {t.TedaviAdi})",
+            Durum = RandevuDurumu.Tamamlandi
+        };
+
+        try
+        {
+            yeni.Id = RandevuRepo.Ekle(yeni);
+            Randevular.Add(yeni);
+        }
+        catch
+        {
+            // Saat çakıştıysa (UNIQUE constraint) — sessizce vazgeç,
+            // tedavi yine kayıtlı, gelir raporda görünür
+        }
+    }
+
+    private static string BosSaatBul(int doktorId, DateTime tarih)
+    {
+        // Doktor saatleri içinden boş olanı dene
+        var saatler = TakvimYardimcisi.DoktorunSaatleri(doktorId, tarih);
+        if (saatler.Count == 0) saatler = TakvimYardimcisi.TumSaatDilimleri();
+
+        var kullanilan = Randevular
+            .Where(r => r.DoktorId == doktorId && r.Tarih.Date == tarih.Date)
+            .Select(r => r.Saat)
+            .ToHashSet();
+
+        foreach (var s in saatler)
+            if (!kullanilan.Contains(s)) return s;
+
+        // Tüm normal slotlar dolu — manuel saat üret (23:00..23:59)
+        for (int dk = 0; dk < 60; dk++)
+        {
+            var s = $"23:{dk:D2}";
+            if (!kullanilan.Contains(s)) return s;
+        }
+        return $"00:{DateTime.Now.Millisecond % 60:D2}";
     }
 
     public static void TedaviGuncelle(Tedavi t)

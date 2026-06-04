@@ -8,7 +8,12 @@ public partial class RaporForm : Form
     public RaporForm()
     {
         InitializeComponent();
-        dtpBaslangic.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+
+        // Veritabanından en güncel veriyi al — doktor demin tamamladıysa hemen yansır
+        try { VeriYonetici.TumVeriyiYukle(); } catch { }
+
+        // Geniş varsayılan aralık (geçen ay başı → bugün) — yeni eklenen tedavileri kaçırmasın
+        dtpBaslangic.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-1);
         dtpBitis.Value = DateTime.Today;
         RaporuYenile();
     }
@@ -39,6 +44,9 @@ public partial class RaporForm : Form
 
     private void RaporuYenile()
     {
+        // Her yenilemede DB'den son halini al
+        try { VeriYonetici.TumVeriyiYukle(); } catch { }
+
         var (bas, bit) = Aralik();
         lblAralik.Text = $"Aralık: {bas:dd.MM.yyyy} — {bit:dd.MM.yyyy}";
 
@@ -48,10 +56,15 @@ public partial class RaporForm : Form
             .Where(t => t.Tarih.Date >= bas && t.Tarih.Date <= bit).ToList();
 
         // Genel istatistik
+        var tamamlananRandevular = randevular.Where(r => r.Durum == RandevuDurumu.Tamamlandi).ToList();
+        int tamamlananHastaSayisi = tamamlananRandevular.Select(r => r.HastaTC).Distinct().Count();
+        decimal toplamGelir = tedaviler.Sum(t => t.Ucret);
+
         lblToplamRandevu.Text = randevular.Count.ToString();
-        lblTamamlanan.Text = randevular.Count(r => r.Durum == RandevuDurumu.Tamamlandi).ToString();
+        lblTamamlanan.Text = tamamlananRandevular.Count.ToString();
         lblIptal.Text = randevular.Count(r => r.Durum == RandevuDurumu.IptalEdildi).ToString();
-        lblToplamGelir.Text = tedaviler.Sum(t => t.Ucret).ToString("C0");
+        lblToplamGelir.Text = toplamGelir.ToString("C0");
+        lblTamamlananHasta.Text = tamamlananHastaSayisi.ToString();
 
         // Doktor raporu
         DoktorRaporunuYukle(randevular, tedaviler);

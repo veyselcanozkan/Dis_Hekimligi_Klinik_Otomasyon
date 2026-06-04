@@ -13,7 +13,8 @@ partial class RandevuListelemeForm
     private Label lblTarih = null!;
     private DateTimePicker dtpTarih = null!;
     private Label lblSaat = null!;
-    private TextBox txtSaat = null!;
+    private ComboBox cmbSaat = null!;
+    private Label lblSaatBilgi = null!;
     private Label lblDurum = null!;
     private ComboBox cmbDurum = null!;
     private Label lblSikayet = null!;
@@ -59,7 +60,8 @@ partial class RandevuListelemeForm
         lblTarih = new Label();
         dtpTarih = new DateTimePicker();
         lblSaat = new Label();
-        txtSaat = new TextBox();
+        cmbSaat = new ComboBox();
+        lblSaatBilgi = new Label();
         lblDurum = new Label();
         cmbDurum = new ComboBox();
         lblSikayet = new Label();
@@ -118,8 +120,13 @@ partial class RandevuListelemeForm
         dtpTarih.Location = new Point(15, 175); dtpTarih.Size = new Size(160, 25);
         dtpTarih.Format = DateTimePickerFormat.Short;
 
-        lblSaat.Text = "Saat (ss:dd):"; lblSaat.Location = new Point(190, 150); lblSaat.Size = new Size(140, 22);
-        txtSaat.Location = new Point(190, 175); txtSaat.Size = new Size(150, 25); txtSaat.Font = new Font("Segoe UI", 10F);
+        lblSaat.Text = "Saat (boş slot):"; lblSaat.Location = new Point(190, 150); lblSaat.Size = new Size(150, 22);
+        cmbSaat.Location = new Point(190, 175); cmbSaat.Size = new Size(150, 25);
+        cmbSaat.DropDownStyle = ComboBoxStyle.DropDownList; cmbSaat.Font = new Font("Segoe UI", 10F);
+
+        lblSaatBilgi.Location = new Point(15, 202); lblSaatBilgi.Size = new Size(325, 18);
+        lblSaatBilgi.Font = new Font("Segoe UI", 8.5F, FontStyle.Italic);
+        lblSaatBilgi.ForeColor = Color.FromArgb(3, 4, 94);
 
         lblDurum.Text = "Durum:"; lblDurum.Location = new Point(15, 210); lblDurum.Size = new Size(80, 22);
         cmbDurum.Location = new Point(15, 235); cmbDurum.Size = new Size(325, 25);
@@ -148,10 +155,14 @@ partial class RandevuListelemeForm
         btnYeni.BackColor = Color.Gainsboro; btnYeni.FlatStyle = FlatStyle.Flat;
         btnYeni.Font = new Font("Segoe UI", 9F); btnYeni.Cursor = Cursors.Hand; btnYeni.Click += btnYeni_Click;
 
+        // Doktor veya tarih değişince saat seçeneklerini yeniden yükle
+        cmbDoktor.SelectedIndexChanged += (s, e) => SaatleriYukle();
+        dtpTarih.ValueChanged += (s, e) => SaatleriYukle();
+
         grpForm.Controls.AddRange(new Control[]
         {
             lblHasta, cmbHasta, lblDoktor, cmbDoktor, lblTarih, dtpTarih,
-            lblSaat, txtSaat, lblDurum, cmbDurum, lblSikayet, txtSikayet,
+            lblSaat, cmbSaat, lblSaatBilgi, lblDurum, cmbDurum, lblSikayet, txtSikayet,
             btnEkle, btnGuncelle, btnSil, btnYeni
         });
 

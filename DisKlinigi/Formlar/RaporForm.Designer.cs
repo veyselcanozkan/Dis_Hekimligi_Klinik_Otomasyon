@@ -16,9 +16,10 @@ partial class RaporForm
     private Button btnBuYil = null!;
     private Label lblAralik = null!;
     private Panel pnlKartlar = null!;
-    private Label lblL1 = null!, lblL2 = null!, lblL3 = null!, lblL4 = null!;
+    private Label lblL1 = null!, lblL2 = null!, lblL3 = null!, lblL4 = null!, lblL5 = null!;
     private Label lblToplamRandevu = null!;
     private Label lblTamamlanan = null!;
+    private Label lblTamamlananHasta = null!;
     private Label lblIptal = null!;
     private Label lblToplamGelir = null!;
     private TabControl tabKontrol = null!;
@@ -48,9 +49,10 @@ partial class RaporForm
         btnBuYil = new Button();
         lblAralik = new Label();
         pnlKartlar = new Panel();
-        lblL1 = new Label(); lblL2 = new Label(); lblL3 = new Label(); lblL4 = new Label();
+        lblL1 = new Label(); lblL2 = new Label(); lblL3 = new Label(); lblL4 = new Label(); lblL5 = new Label();
         lblToplamRandevu = new Label();
         lblTamamlanan = new Label();
+        lblTamamlananHasta = new Label();
         lblIptal = new Label();
         lblToplamGelir = new Label();
         tabKontrol = new TabControl();
@@ -157,30 +159,47 @@ partial class RaporForm
         pnlKartlar.Size = new Size(1180, 90);
         pnlKartlar.BackColor = Color.White;
 
-        lblL1.Text = "TOPLAM RANDEVU"; lblL1.Location = new Point(20, 10); lblL1.Size = new Size(280, 22);
-        lblL1.Font = new Font("Segoe UI", 9F, FontStyle.Bold); lblL1.ForeColor = Color.FromArgb(3, 4, 94);
-        lblToplamRandevu.Text = "0"; lblToplamRandevu.Location = new Point(20, 30); lblToplamRandevu.Size = new Size(280, 50);
-        lblToplamRandevu.Font = new Font("Segoe UI", 26F, FontStyle.Bold); lblToplamRandevu.ForeColor = Color.FromArgb(0, 119, 182);
+        // 5 kart yan yana - her biri 230px, aralar 5px
+        int kartGenislik = 224;
+        int aralik = 8;
+        int x0 = 12;
 
-        lblL2.Text = "TAMAMLANAN"; lblL2.Location = new Point(310, 10); lblL2.Size = new Size(280, 22);
-        lblL2.Font = new Font("Segoe UI", 9F, FontStyle.Bold); lblL2.ForeColor = Color.FromArgb(3, 4, 94);
-        lblTamamlanan.Text = "0"; lblTamamlanan.Location = new Point(310, 30); lblTamamlanan.Size = new Size(280, 50);
-        lblTamamlanan.Font = new Font("Segoe UI", 26F, FontStyle.Bold); lblTamamlanan.ForeColor = Color.FromArgb(40, 167, 69);
+        lblL1.Text = "TOPLAM RANDEVU"; lblL1.Location = new Point(x0, 10); lblL1.Size = new Size(kartGenislik, 22);
+        lblL1.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold); lblL1.ForeColor = Color.FromArgb(3, 4, 94);
+        lblToplamRandevu.Text = "0"; lblToplamRandevu.Location = new Point(x0, 30); lblToplamRandevu.Size = new Size(kartGenislik, 50);
+        lblToplamRandevu.Font = new Font("Segoe UI", 24F, FontStyle.Bold); lblToplamRandevu.ForeColor = Color.FromArgb(0, 119, 182);
 
-        lblL3.Text = "İPTAL EDİLEN"; lblL3.Location = new Point(610, 10); lblL3.Size = new Size(280, 22);
-        lblL3.Font = new Font("Segoe UI", 9F, FontStyle.Bold); lblL3.ForeColor = Color.FromArgb(3, 4, 94);
-        lblIptal.Text = "0"; lblIptal.Location = new Point(610, 30); lblIptal.Size = new Size(280, 50);
-        lblIptal.Font = new Font("Segoe UI", 26F, FontStyle.Bold); lblIptal.ForeColor = Color.FromArgb(220, 76, 100);
+        int x1 = x0 + kartGenislik + aralik;
+        lblL2.Text = "TAMAMLANAN RANDEVU"; lblL2.Location = new Point(x1, 10); lblL2.Size = new Size(kartGenislik, 22);
+        lblL2.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold); lblL2.ForeColor = Color.FromArgb(3, 4, 94);
+        lblTamamlanan.Text = "0"; lblTamamlanan.Location = new Point(x1, 30); lblTamamlanan.Size = new Size(kartGenislik, 50);
+        lblTamamlanan.Font = new Font("Segoe UI", 24F, FontStyle.Bold); lblTamamlanan.ForeColor = Color.FromArgb(40, 167, 69);
 
-        lblL4.Text = "TOPLAM GELİR"; lblL4.Location = new Point(900, 10); lblL4.Size = new Size(280, 22);
-        lblL4.Font = new Font("Segoe UI", 9F, FontStyle.Bold); lblL4.ForeColor = Color.FromArgb(3, 4, 94);
-        lblToplamGelir.Text = "₺0"; lblToplamGelir.Location = new Point(900, 30); lblToplamGelir.Size = new Size(280, 50);
-        lblToplamGelir.Font = new Font("Segoe UI", 22F, FontStyle.Bold); lblToplamGelir.ForeColor = Color.FromArgb(255, 152, 0);
+        int x2 = x1 + kartGenislik + aralik;
+        lblL5.Text = "TAMAMLANAN HASTA"; lblL5.Location = new Point(x2, 10); lblL5.Size = new Size(kartGenislik, 22);
+        lblL5.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold); lblL5.ForeColor = Color.FromArgb(3, 4, 94);
+        lblTamamlananHasta.Text = "0"; lblTamamlananHasta.Location = new Point(x2, 30); lblTamamlananHasta.Size = new Size(kartGenislik, 50);
+        lblTamamlananHasta.Font = new Font("Segoe UI", 24F, FontStyle.Bold); lblTamamlananHasta.ForeColor = Color.FromArgb(0, 150, 199);
+
+        int x3 = x2 + kartGenislik + aralik;
+        lblL3.Text = "İPTAL EDİLEN"; lblL3.Location = new Point(x3, 10); lblL3.Size = new Size(kartGenislik, 22);
+        lblL3.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold); lblL3.ForeColor = Color.FromArgb(3, 4, 94);
+        lblIptal.Text = "0"; lblIptal.Location = new Point(x3, 30); lblIptal.Size = new Size(kartGenislik, 50);
+        lblIptal.Font = new Font("Segoe UI", 24F, FontStyle.Bold); lblIptal.ForeColor = Color.FromArgb(220, 76, 100);
+
+        int x4 = x3 + kartGenislik + aralik;
+        lblL4.Text = "TOPLAM GELİR"; lblL4.Location = new Point(x4, 10); lblL4.Size = new Size(kartGenislik, 22);
+        lblL4.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold); lblL4.ForeColor = Color.FromArgb(3, 4, 94);
+        lblToplamGelir.Text = "₺0"; lblToplamGelir.Location = new Point(x4, 30); lblToplamGelir.Size = new Size(kartGenislik, 50);
+        lblToplamGelir.Font = new Font("Segoe UI", 20F, FontStyle.Bold); lblToplamGelir.ForeColor = Color.FromArgb(255, 152, 0);
 
         pnlKartlar.Controls.AddRange(new Control[]
         {
-            lblL1, lblToplamRandevu, lblL2, lblTamamlanan,
-            lblL3, lblIptal, lblL4, lblToplamGelir
+            lblL1, lblToplamRandevu,
+            lblL2, lblTamamlanan,
+            lblL5, lblTamamlananHasta,
+            lblL3, lblIptal,
+            lblL4, lblToplamGelir
         });
 
         // TabControl

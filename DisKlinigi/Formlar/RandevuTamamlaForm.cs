@@ -77,13 +77,13 @@ public partial class RandevuTamamlaForm : Form
 
         try
         {
-            // 1) Yeni tedavi kaydı
+            // 1) Yeni tedavi kaydı — tedavinin gerçekleştiği gün (bugün)
             var tedavi = new Tedavi
             {
                 HastaTC = _randevu.HastaTC,
                 HastaAdSoyad = _randevu.HastaAdSoyad,
                 DoktorAdSoyad = _randevu.DoktorAdSoyad,
-                Tarih = _randevu.Tarih,
+                Tarih = DateTime.Today,
                 TedaviKodu = kod,
                 TedaviAdi = KodaGoreTedaviAdi(kod),
                 Ucret = nudUcret.Value,

@@ -11,6 +11,9 @@ public partial class RandevuListelemeForm : Form
     {
         InitializeComponent();
 
+        // Yöneticinin başka ekranda yaptığı program/izin değişiklikleri yansısın
+        try { VeriYonetici.TumVeriyiYukle(); } catch { }
+
         cmbHasta.DataSource = VeriYonetici.Hastalar.ToList();
         cmbHasta.DisplayMember = "AdSoyad";
         cmbHasta.ValueMember = "TC";
@@ -30,10 +33,48 @@ public partial class RandevuListelemeForm : Form
         dtpFiltreBaslangic.Value = DateTime.Today.AddMonths(-1);
         dtpFiltreBitis.Value = DateTime.Today.AddMonths(1);
 
-        txtSaat.Text = "10:00";
-
+        SaatleriYukle();
         RandevulariListele();
         KuyrugaYazdir();
+    }
+
+    /// <summary>Doktor + tarih'e göre boş saat seçeneklerini ComboBox'a yükler.</summary>
+    private void SaatleriYukle()
+    {
+        cmbSaat.Items.Clear();
+        if (cmbDoktor.SelectedItem is not Doktor doktor)
+        {
+            lblSaatBilgi.Text = "Önce doktor seçin.";
+            lblSaatBilgi.ForeColor = Color.Gray;
+            return;
+        }
+        var tarih = dtpTarih.Value.Date;
+
+        if (!TakvimYardimcisi.DoktorCalisiyorMu(doktor.Id, tarih, out var sebep))
+        {
+            lblSaatBilgi.Text = "⛔  " + sebep;
+            lblSaatBilgi.ForeColor = Color.FromArgb(200, 50, 50);
+            return;
+        }
+
+        var bos = TakvimYardimcisi.BosSaatler(doktor.Id, tarih);
+        if (bos.Count == 0)
+        {
+            lblSaatBilgi.Text = "Bu gün için boş saat yok.";
+            lblSaatBilgi.ForeColor = Color.FromArgb(200, 50, 50);
+            return;
+        }
+
+        foreach (var s in bos) cmbSaat.Items.Add(s);
+        cmbSaat.SelectedIndex = 0;
+
+        var prog = VeriYonetici.DoktorCalismaSaatleri.FirstOrDefault(
+            s => s.DoktorId == doktor.Id && s.GunNo == TakvimYardimcisi.GunNoBul(tarih));
+        if (prog != null)
+        {
+            lblSaatBilgi.Text = $"📌 {prog.GunAdi} çalışma: {prog.BaslangicSaat}–{prog.BitisSaat}   ({bos.Count} boş slot)";
+            lblSaatBilgi.ForeColor = Color.FromArgb(3, 4, 94);
+        }
     }
 
     private void RandevulariListele(IEnumerable<Randevu>? liste = null)
@@ -75,7 +116,7 @@ public partial class RandevuListelemeForm : Form
         if (VeriYonetici.Doktorlar.Count > 0) cmbDoktor.SelectedIndex = 0;
         cmbDurum.SelectedIndex = 0;
         dtpTarih.Value = DateTime.Today.AddDays(1);
-        txtSaat.Text = "10:00";
+        SaatleriYukle();
         txtSikayet.Clear();
         btnEkle.Enabled = true;
         btnGuncelle.Enabled = false;
@@ -89,6 +130,12 @@ public partial class RandevuListelemeForm : Form
             MessageBox.Show("Hasta ve doktor seçimi zorunludur.", "Hata");
             return;
         }
+        if (cmbSaat.SelectedItem == null)
+        {
+            MessageBox.Show("Doktorun çalışmadığı gün veya tüm saatler dolu. Lütfen başka bir tarih seçin.",
+                "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
 
         var yeni = new Randevu
         {
@@ -97,7 +144,7 @@ public partial class RandevuListelemeForm : Form
             DoktorId = doktor.Id,
             DoktorAdSoyad = doktor.AdSoyad,
             Tarih = dtpTarih.Value.Date,
-            Saat = txtSaat.Text.Trim(),
+            Saat = cmbSaat.SelectedItem.ToString()!,
             Sikayet = txtSikayet.Text.Trim(),
             Durum = Enum.Parse<RandevuDurumu>(cmbDurum.SelectedItem!.ToString()!)
         };
@@ -133,8 +180,13 @@ public partial class RandevuListelemeForm : Form
             randevu.DoktorId = doktor.Id;
             randevu.DoktorAdSoyad = doktor.AdSoyad;
         }
+        if (cmbSaat.SelectedItem == null)
+        {
+            MessageBox.Show("Geçerli bir saat seçin.", "Uyarı");
+            return;
+        }
         randevu.Tarih = dtpTarih.Value.Date;
-        randevu.Saat = txtSaat.Text.Trim();
+        randevu.Saat = cmbSaat.SelectedItem.ToString()!;
         randevu.Sikayet = txtSikayet.Text.Trim();
         randevu.Durum = Enum.Parse<RandevuDurumu>(cmbDurum.SelectedItem!.ToString()!);
 
@@ -240,7 +292,11 @@ public partial class RandevuListelemeForm : Form
         cmbHasta.SelectedValue = r.HastaTC;
         cmbDoktor.SelectedValue = r.DoktorId;
         dtpTarih.Value = r.Tarih;
-        txtSaat.Text = r.Saat;
+        SaatleriYukle();
+        // Mevcut saati seçeneklere zorla ekle (boş listede yoksa da gözüksün)
+        if (!cmbSaat.Items.Contains(r.Saat))
+            cmbSaat.Items.Insert(0, r.Saat);
+        cmbSaat.SelectedItem = r.Saat;
         txtSikayet.Text = r.Sikayet;
         cmbDurum.SelectedItem = r.Durum.ToString();
 
