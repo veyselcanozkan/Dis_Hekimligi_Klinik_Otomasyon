@@ -36,6 +36,7 @@ public partial class RandevuListelemeForm : Form
         SaatleriYukle();
         RandevulariListele();
         KuyrugaYazdir();
+        btnGeriAl.Enabled = VeriYonetici.SilinenRandevular.Count > 0;
     }
 
     /// <summary>Doktor + tarih'e göre boş saat seçeneklerini ComboBox'a yükler.</summary>
@@ -102,11 +103,12 @@ public partial class RandevuListelemeForm : Form
     {
         lstKuyruk.Items.Clear();
         int sira = 1;
-        foreach (var r in VeriYonetici.BekleyenRandevuKuyrugu)
+        var bekleyenler = VeriYonetici.BekleyenRandevular();
+        foreach (var r in bekleyenler)
         {
             lstKuyruk.Items.Add($"{sira++}. {r.Tarih:dd.MM} {r.Saat} - {r.HastaAdSoyad}");
         }
-        lblKuyrukSayi.Text = $"Bekleyen: {VeriYonetici.BekleyenRandevuKuyrugu.Count}";
+        lblKuyrukSayi.Text = $"Bekleyen: {bekleyenler.Count}";
     }
 
     private void FormuTemizle()
@@ -167,8 +169,17 @@ public partial class RandevuListelemeForm : Form
     private void btnGuncelle_Click(object? sender, EventArgs e)
     {
         if (seciliId == null) return;
-        var randevu = VeriYonetici.Randevular.FirstOrDefault(x => x.Id == seciliId);
+        var randevu = VeriYonetici.RandevuBul(seciliId.Value);
         if (randevu == null) return;
+
+        if (cmbSaat.SelectedItem == null)
+        {
+            MessageBox.Show("Geçerli bir saat seçin.", "Uyarı");
+            return;
+        }
+
+        var eski = (randevu.HastaTC, randevu.HastaAdSoyad, randevu.DoktorId, randevu.DoktorAdSoyad,
+                    randevu.Tarih, randevu.Saat, randevu.Sikayet, randevu.Durum);
 
         if (cmbHasta.SelectedItem is Hasta hasta)
         {
@@ -179,11 +190,6 @@ public partial class RandevuListelemeForm : Form
         {
             randevu.DoktorId = doktor.Id;
             randevu.DoktorAdSoyad = doktor.AdSoyad;
-        }
-        if (cmbSaat.SelectedItem == null)
-        {
-            MessageBox.Show("Geçerli bir saat seçin.", "Uyarı");
-            return;
         }
         randevu.Tarih = dtpTarih.Value.Date;
         randevu.Saat = cmbSaat.SelectedItem.ToString()!;
@@ -200,7 +206,9 @@ public partial class RandevuListelemeForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Veritabanı hatası: " + ex.Message, "Hata",
+            (randevu.HastaTC, randevu.HastaAdSoyad, randevu.DoktorId, randevu.DoktorAdSoyad,
+             randevu.Tarih, randevu.Saat, randevu.Sikayet, randevu.Durum) = eski;
+            MessageBox.Show("Randevu güncellenemedi: " + ex.Message, "Hata",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -214,6 +222,7 @@ public partial class RandevuListelemeForm : Form
         try
         {
             VeriYonetici.RandevuSil(seciliId.Value);
+            btnGeriAl.Enabled = true;
         }
         catch (Exception ex)
         {
@@ -224,6 +233,29 @@ public partial class RandevuListelemeForm : Form
         FormuTemizle();
         RandevulariListele();
         KuyrugaYazdir();
+    }
+
+    private void btnGeriAl_Click(object? sender, EventArgs e)
+    {
+        try
+        {
+            var r = VeriYonetici.SonSilinenRandevuyuGeriAl();
+            if (r != null)
+            {
+                MessageBox.Show(
+                    $"Randevu geri yüklendi:\n\n{r.HastaAdSoyad} / {r.DoktorAdSoyad}\n" +
+                    $"{r.Tarih:dd.MM.yyyy} {r.Saat}  ({r.Durum})",
+                    "Geri Alındı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                RandevulariListele();
+                KuyrugaYazdir();
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Randevu geri alınamadı: " + ex.Message, "Uyarı",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        btnGeriAl.Enabled = VeriYonetici.SilinenRandevular.Count > 0;
     }
 
     private void btnSiradakiCagir_Click(object? sender, EventArgs e)
@@ -285,7 +317,7 @@ public partial class RandevuListelemeForm : Form
         var idStr = dgvRandevular.Rows[e.RowIndex].Cells[0].Value?.ToString();
         if (!int.TryParse(idStr, out int id)) return;
 
-        var r = VeriYonetici.Randevular.FirstOrDefault(x => x.Id == id);
+        var r = VeriYonetici.RandevuBul(id);
         if (r == null) return;
 
         seciliId = r.Id;

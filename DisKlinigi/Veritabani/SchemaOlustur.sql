@@ -95,10 +95,18 @@ END
 GO
 
 -- Aynı doktor, aynı tarih, aynı saatte tek randevu
+IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_Randevu_Doktor_Tarih_Saat'
+           AND object_id = OBJECT_ID('dbo.Randevular') AND has_filter = 0)
+BEGIN
+    DROP INDEX UX_Randevu_Doktor_Tarih_Saat ON dbo.Randevular;
+END
+GO
+
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_Randevu_Doktor_Tarih_Saat')
 BEGIN
     CREATE UNIQUE INDEX UX_Randevu_Doktor_Tarih_Saat
-        ON dbo.Randevular (DoktorId, Tarih, Saat);
+        ON dbo.Randevular (DoktorId, Tarih, Saat)
+        WHERE Durum <> 'IptalEdildi';
 END
 GO
 

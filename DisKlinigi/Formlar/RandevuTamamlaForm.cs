@@ -27,29 +27,17 @@ public partial class RandevuTamamlaForm : Form
         if (cmbTedaviKodu.Items.Count > 0) cmbTedaviKodu.SelectedIndex = 0;
     }
 
-    private static string KodaGoreTedaviAdi(string kod) => kod switch
-    {
-        "MUA" => "Muayene",
-        "DLG" => "Dolgu",
-        "KNL" => "Kanal Tedavisi",
-        "CKM" => "Diş Çekimi",
-        "IMP" => "İmplant",
-        "DTS" => "Diş Taşı / Beyazlatma",
-        "TMZ" => "Diş Taşı Temizliği",
-        "ORT" => "Ortodontik Tedavi",
-        _ => "Tedavi"
-    };
 
     private void cmbTedaviKodu_SelectedIndexChanged(object? sender, EventArgs e)
     {
         var kod = cmbTedaviKodu.SelectedItem?.ToString();
         if (kod == null) return;
 
-        lblTedaviAdi.Text = "→  " + KodaGoreTedaviAdi(kod);
+        lblTedaviAdi.Text = "→  " + VeriYonetici.TedaviAdiBul(kod);
 
-        if (VeriYonetici.TedaviFiyatlari.TryGetValue(kod, out var fiyat))
+        if (VeriYonetici.TedaviKodlari.TryGetValue(kod, out var tedaviKodu))
         {
-            nudUcret.Value = fiyat;
+            nudUcret.Value = tedaviKodu.Fiyat;
         }
     }
 
@@ -69,7 +57,7 @@ public partial class RandevuTamamlaForm : Form
         var onay = MessageBox.Show(
             $"Randevu tamamlanacak ve tedavi kaydı oluşturulacak.\n\n" +
             $"Hasta: {_randevu.HastaAdSoyad}\n" +
-            $"Tedavi: {KodaGoreTedaviAdi(kod)} ({kod})\n" +
+            $"Tedavi: {VeriYonetici.TedaviAdiBul(kod)} ({kod})\n" +
             $"Ücret: {nudUcret.Value:C0}\n\n" +
             $"Devam edilsin mi?",
             "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
@@ -85,7 +73,7 @@ public partial class RandevuTamamlaForm : Form
                 DoktorAdSoyad = _randevu.DoktorAdSoyad,
                 Tarih = DateTime.Today,
                 TedaviKodu = kod,
-                TedaviAdi = KodaGoreTedaviAdi(kod),
+                TedaviAdi = VeriYonetici.TedaviAdiBul(kod),
                 Ucret = nudUcret.Value,
                 Notlar = txtNotlar.Text.Trim()
             };

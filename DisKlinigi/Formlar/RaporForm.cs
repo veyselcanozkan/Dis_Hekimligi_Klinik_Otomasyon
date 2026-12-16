@@ -9,9 +9,6 @@ public partial class RaporForm : Form
     {
         InitializeComponent();
 
-        // Veritabanından en güncel veriyi al — doktor demin tamamladıysa hemen yansır
-        try { VeriYonetici.TumVeriyiYukle(); } catch { }
-
         // Geniş varsayılan aralık (geçen ay başı → bugün) — yeni eklenen tedavileri kaçırmasın
         dtpBaslangic.Value = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-1);
         dtpBitis.Value = DateTime.Today;

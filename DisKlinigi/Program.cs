@@ -12,6 +12,7 @@ internal static class Program
 
         try
         {
+            Veritabani.Veritabani.BaglantiyiHazirla();
             Veritabani.Veritabani.SemayiOlustur();
             VeriYonetici.TumVeriyiYukle();
         }
@@ -19,8 +20,9 @@ internal static class Program
         {
             MessageBox.Show(
                 "Veritabanına bağlanılamadı.\n\n" +
-                "Bağlantı dizesini kontrol edin:\n" +
-                "DisKlinigi\\Veritabani\\Veritabani.cs içindeki DbConnectionString.\n\n" +
+                "SQL Server'ın kurulu ve çalışır durumda olduğunu kontrol edin.\n" +
+                "Farklı bir sunucu kullanıyorsanız şu dosyadaki \"VeritabaniSunucusu\" değerini düzenleyin:\n" +
+                Veritabani.Veritabani.AyarDosyasiYolu + "\n\n" +
                 "Hata: " + ex.Message,
                 "Veritabanı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;

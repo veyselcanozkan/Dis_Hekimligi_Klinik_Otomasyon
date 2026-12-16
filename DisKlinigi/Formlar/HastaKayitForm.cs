@@ -164,11 +164,16 @@ public partial class HastaKayitForm : Form
     {
         try
         {
-            var hasta = VeriYonetici.SonSilinenHastayiGeriAl();
-            if (hasta != null)
+            var sonuc = VeriYonetici.SonSilinenHastayiGeriAl();
+            if (sonuc != null)
             {
-                MessageBox.Show($"{hasta.AdSoyad} geri yüklendi.",
-                    "Geri Alındı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                var mesaj = $"{sonuc.Hasta.AdSoyad} geri yüklendi.\n\n" +
+                            $"Geri yüklenen randevu: {sonuc.GeriYuklenenRandevu}\n" +
+                            $"Geri yüklenen tedavi kaydı: {sonuc.GeriYuklenenTedavi}";
+                if (sonuc.AtlananRandevu > 0)
+                    mesaj += $"\n\n{sonuc.AtlananRandevu} randevu, saati bu arada başka bir hastaya verildiği için geri yüklenemedi.";
+                MessageBox.Show(mesaj, "Geri Alındı", MessageBoxButtons.OK,
+                    sonuc.AtlananRandevu > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
                 HastalariListele();
             }
         }
@@ -181,6 +186,12 @@ public partial class HastaKayitForm : Form
     }
 
     private void btnTemizle_Click(object? sender, EventArgs e) => FormuTemizle();
+
+    private void txtTC_KeyPress(object? sender, KeyPressEventArgs e)
+    {
+        if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            e.Handled = true;
+    }
 
     private void txtAra_TextChanged(object? sender, EventArgs e)
     {

@@ -74,13 +74,13 @@ public partial class DoktorYonetimForm : Form
         {
             MessageBox.Show("Uzmanlık seçin veya yazın.", "Uyarı"); return false;
         }
-        if (string.IsNullOrWhiteSpace(txtKullaniciAdi.Text) || txtKullaniciAdi.Text.Length < 3)
+        if (txtKullaniciAdi.Text.Trim().Length < 3)
         {
             MessageBox.Show("Kullanıcı adı en az 3 karakter olmalı.", "Uyarı");
             txtKullaniciAdi.Focus();
             return false;
         }
-        if (txtSifre.Text.Length < 4)
+        if (txtSifre.Text.Trim().Length < 4)
         {
             MessageBox.Show("Şifre en az 4 karakter olmalı.", "Uyarı");
             txtSifre.Focus();
@@ -158,7 +158,7 @@ public partial class DoktorYonetimForm : Form
         {
             var sec = MessageBox.Show(
                 $"{d.AdSoyad} doktorunun {aktif} adet aktif randevusu var.\n\n" +
-                "EVET → tüm randevuları + tedavi geçmişi de silinsin\n" +
+                "EVET → doktor ve tüm randevuları silinsin (tedavi kayıtları korunur)\n" +
                 "HAYIR → işlemi iptal et",
                 "Aktif randevu uyarısı", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (sec != DialogResult.Yes) return;

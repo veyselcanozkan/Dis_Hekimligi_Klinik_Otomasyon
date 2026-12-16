@@ -42,14 +42,14 @@ public partial class HastaKayitOlForm : Form
             txtTelefon.Focus();
             return false;
         }
-        if (txtSifre.Text.Length < 4)
+        if (txtSifre.Text.Trim().Length < 4)
         {
             MessageBox.Show("Şifre en az 4 karakter olmalıdır.", "Hata",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtSifre.Focus();
             return false;
         }
-        if (txtSifre.Text != txtSifreTekrar.Text)
+        if (txtSifre.Text.Trim() != txtSifreTekrar.Text.Trim())
         {
             MessageBox.Show("Şifreler eşleşmiyor.", "Hata",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);

@@ -17,7 +17,7 @@ public partial class AnaForm : Form
         lblOzet.Text =
             $"Toplam Hasta: {VeriYonetici.Hastalar.Count}   |   " +
             $"Toplam Randevu: {VeriYonetici.Randevular.Count}   |   " +
-            $"Bekleyen Randevu: {VeriYonetici.BekleyenRandevuKuyrugu.Count}   |   " +
+            $"Bekleyen Randevu: {VeriYonetici.BekleyenRandevuSayisi}   |   " +
             $"Tedavi Kaydı: {VeriYonetici.Tedaviler.Count}";
     }
 

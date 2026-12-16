@@ -66,26 +66,14 @@ public partial class TedaviGecmisiForm : Form
         var kod = cmbTedaviKodu.SelectedItem?.ToString();
         if (kod == null) return;
 
-        if (VeriYonetici.TedaviFiyatlari.TryGetValue(kod, out var fiyat))
+        if (VeriYonetici.TedaviKodlari.TryGetValue(kod, out var tedaviKodu))
         {
-            nudUcret.Value = fiyat;
+            nudUcret.Value = tedaviKodu.Fiyat;
         }
 
-        lblTedaviAdi.Text = "Tedavi: " + KodaGoreTedaviAdi(kod);
+        lblTedaviAdi.Text = "Tedavi: " + VeriYonetici.TedaviAdiBul(kod);
     }
 
-    private static string KodaGoreTedaviAdi(string kod) => kod switch
-    {
-        "MUA" => "Muayene",
-        "DLG" => "Dolgu",
-        "KNL" => "Kanal Tedavisi",
-        "CKM" => "Diş Çekimi",
-        "IMP" => "İmplant",
-        "DTS" => "Diş Taşı / Beyazlatma",
-        "TMZ" => "Diş Taşı Temizliği",
-        "ORT" => "Ortodontik Tedavi",
-        _ => "Bilinmeyen"
-    };
 
     private void btnEkle_Click(object? sender, EventArgs e)
     {
@@ -108,7 +96,7 @@ public partial class TedaviGecmisiForm : Form
             DoktorAdSoyad = doktor.AdSoyad,
             Tarih = dtpTarih.Value.Date,
             TedaviKodu = kod,
-            TedaviAdi = KodaGoreTedaviAdi(kod),
+            TedaviAdi = VeriYonetici.TedaviAdiBul(kod),
             Ucret = nudUcret.Value,
             Notlar = txtNotlar.Text.Trim()
         };
@@ -141,7 +129,7 @@ public partial class TedaviGecmisiForm : Form
 
         var kod = cmbTedaviKodu.SelectedItem?.ToString() ?? t.TedaviKodu;
         t.TedaviKodu = kod;
-        t.TedaviAdi = KodaGoreTedaviAdi(kod);
+        t.TedaviAdi = VeriYonetici.TedaviAdiBul(kod);
         t.Tarih = dtpTarih.Value.Date;
         t.Ucret = nudUcret.Value;
         t.Notlar = txtNotlar.Text.Trim();

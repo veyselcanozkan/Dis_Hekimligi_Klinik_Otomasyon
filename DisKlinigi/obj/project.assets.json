@@ -1687,27 +1687,24 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\EXCALIBUR\\.nuget\\packages\\": {}
+    "C:\\Users\\ebk3n\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\EXCALIBUR\\OneDrive - uludag.edu.tr\\Masaüstü\\Görsel_Proje\\DisKlinigi\\DisKlinigi.csproj",
+      "projectUniqueName": "C:\\Users\\ebk3n\\OneDrive\\Belgeler\\Dis_Hekimligi_Klinik_Otomasyon-main\\DisKlinigi\\DisKlinigi.csproj",
       "projectName": "DisKlinigiRandevuSistemi",
-      "projectPath": "C:\\Users\\EXCALIBUR\\OneDrive - uludag.edu.tr\\Masaüstü\\Görsel_Proje\\DisKlinigi\\DisKlinigi.csproj",
-      "packagesPath": "C:\\Users\\EXCALIBUR\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\EXCALIBUR\\OneDrive - uludag.edu.tr\\Masaüstü\\Görsel_Proje\\DisKlinigi\\obj\\",
+      "projectPath": "C:\\Users\\ebk3n\\OneDrive\\Belgeler\\Dis_Hekimligi_Klinik_Otomasyon-main\\DisKlinigi\\DisKlinigi.csproj",
+      "packagesPath": "C:\\Users\\ebk3n\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\ebk3n\\OneDrive\\Belgeler\\Dis_Hekimligi_Klinik_Otomasyon-main\\DisKlinigi\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\EXCALIBUR\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        "C:\\Users\\ebk3n\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net8.0-windows"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -1725,7 +1722,8 @@
         "enableAudit": "true",
         "auditLevel": "low",
         "auditMode": "direct"
-      }
+      },
+      "SdkAnalysisLevel": "9.0.300"
     },
     "frameworks": {
       "net8.0-windows7.0": {
@@ -1755,7 +1753,7 @@
             "privateAssets": "none"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.400/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.321/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

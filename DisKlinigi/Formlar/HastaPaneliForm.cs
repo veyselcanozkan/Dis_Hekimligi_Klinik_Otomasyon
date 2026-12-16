@@ -88,7 +88,7 @@ public partial class HastaPaneliForm : Form
         var satir = dgvRandevular.SelectedRows[0];
         if (!int.TryParse(satir.Cells[0].Value?.ToString(), out int id)) return;
 
-        var r = VeriYonetici.Randevular.FirstOrDefault(x => x.Id == id);
+        var r = VeriYonetici.RandevuBul(id);
         if (r == null) return;
 
         if (r.Durum == RandevuDurumu.Tamamlandi)
@@ -96,10 +96,16 @@ public partial class HastaPaneliForm : Form
             MessageBox.Show("Tamamlanmış bir randevu iptal edilemez.", "Bilgi");
             return;
         }
+        if (r.Durum == RandevuDurumu.IptalEdildi)
+        {
+            MessageBox.Show("Bu randevu zaten iptal edilmiş.", "Bilgi");
+            return;
+        }
 
         if (MessageBox.Show("Randevu iptal edilsin mi?", "Onay",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
+        var eskiDurum = r.Durum;
         r.Durum = RandevuDurumu.IptalEdildi;
         try
         {
@@ -109,6 +115,7 @@ public partial class HastaPaneliForm : Form
         }
         catch (Exception ex)
         {
+            r.Durum = eskiDurum;
             MessageBox.Show("Hata: " + ex.Message, "Hata");
         }
     }

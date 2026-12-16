@@ -5,20 +5,20 @@ namespace DisKlinigi.Veritabani;
 
 public static class TedaviRepo
 {
-    public static (Dictionary<string, int> Kodlar, Dictionary<string, decimal> Fiyatlar) KodlariYukle()
+    public static Dictionary<string, TedaviKodu> KodlariYukle()
     {
-        var kodlar = new Dictionary<string, int>();
-        var fiyatlar = new Dictionary<string, decimal>();
+        var kodlar = new Dictionary<string, TedaviKodu>();
 
         using var con = Veritabani.BaglantiAc();
-        using var cmd = new SqlCommand("SELECT Kod, KodId, Fiyat FROM dbo.TedaviKodlari", con);
+        using var cmd = new SqlCommand(
+            "SELECT Kod, KodId, Aciklama, Fiyat FROM dbo.TedaviKodlari ORDER BY KodId", con);
         using var dr = cmd.ExecuteReader();
         while (dr.Read())
         {
-            kodlar[dr.GetString(0)] = dr.GetInt32(1);
-            fiyatlar[dr.GetString(0)] = dr.GetDecimal(2);
+            var kod = dr.GetString(0);
+            kodlar[kod] = new TedaviKodu(kod, dr.GetInt32(1), dr.GetString(2), dr.GetDecimal(3));
         }
-        return (kodlar, fiyatlar);
+        return kodlar;
     }
 
     public static List<Tedavi> Tumunu()

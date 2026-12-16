@@ -1,5 +1,6 @@
 using DisKlinigi.Modeller;
 using DisKlinigi.Servisler;
+using DisKlinigi.Veritabani;
 
 namespace DisKlinigi.Formlar;
 
@@ -99,26 +100,52 @@ public partial class DoktorPaneliForm : Form
                 col.HeaderCell.Style.BackColor = Color.FromArgb(255, 230, 100);
         }
 
-        var saatler = TakvimYardimcisi.TumSaatDilimleri();
-        foreach (var saat in saatler)
+        var gunCalisiyor = new bool[7];
+        var gunIzinli = new bool[7];
+        var gunSaatleri = new HashSet<string>[7];
+        var tumSaatler = new SortedSet<string>(StringComparer.Ordinal);
+
+        for (int i = 0; i < 7; i++)
+        {
+            var gun = haftaBasi.AddDays(i);
+            gunCalisiyor[i] = TakvimYardimcisi.DoktorCalisiyorMu(id, gun, out _);
+            try { gunIzinli[i] = !gunCalisiyor[i] && DoktorProgramRepo.DoktorIzinliMi(id, gun); }
+            catch { gunIzinli[i] = false; }
+            gunSaatleri[i] = gunCalisiyor[i]
+                ? TakvimYardimcisi.DoktorunSaatleri(id, gun).ToHashSet()
+                : new HashSet<string>();
+            tumSaatler.UnionWith(gunSaatleri[i]);
+        }
+
+        var haftaSonu = haftaBasi.AddDays(7);
+        var haftaRandevulari = VeriYonetici.Randevular
+            .Where(x => x.DoktorId == id && x.Tarih.Date >= haftaBasi.Date && x.Tarih.Date < haftaSonu.Date
+                        && x.Durum != RandevuDurumu.IptalEdildi)
+            .GroupBy(x => (Gun: (x.Tarih.Date - haftaBasi.Date).Days, x.Saat))
+            .ToDictionary(g => g.Key, g => g.First());
+        tumSaatler.UnionWith(haftaRandevulari.Keys.Select(k => k.Saat));
+
+        if (tumSaatler.Count == 0)
+            tumSaatler.UnionWith(TakvimYardimcisi.TumSaatDilimleri());
+
+        foreach (var saat in tumSaatler)
         {
             int r = dgvTakvim.Rows.Add();
             dgvTakvim.Rows[r].Cells[0].Value = saat;
 
             for (int i = 0; i < 7; i++)
             {
-                var gun = haftaBasi.AddDays(i);
                 var hucre = dgvTakvim.Rows[r].Cells[i + 1];
+                haftaRandevulari.TryGetValue((i, saat), out var randevu);
 
-                if (!TakvimYardimcisi.CalismaGunuMu(gun))
+                if (randevu == null && !gunSaatleri[i].Contains(saat))
                 {
-                    hucre.Style.BackColor = Color.FromArgb(233, 236, 239);
+                    hucre.Style.BackColor = gunIzinli[i] ? Color.FromArgb(255, 236, 210) : Color.FromArgb(233, 236, 239);
                     hucre.Style.ForeColor = Color.Gray;
-                    hucre.Value = "—";
+                    hucre.Value = gunIzinli[i] ? "İzinli" : "—";
                     continue;
                 }
 
-                var randevu = TakvimYardimcisi.RandevuBul(id, gun, saat);
                 if (randevu != null)
                 {
                     hucre.Value = randevu.HastaAdSoyad;
@@ -167,7 +194,7 @@ public partial class DoktorPaneliForm : Form
             return;
         }
         if (!int.TryParse(dgvBugun.SelectedRows[0].Cells[0].Value?.ToString(), out int id)) return;
-        var r = VeriYonetici.Randevular.FirstOrDefault(x => x.Id == id);
+        var r = VeriYonetici.RandevuBul(id);
         if (r == null) return;
 
         if (r.Durum == RandevuDurumu.Tamamlandi)
@@ -195,17 +222,33 @@ public partial class DoktorPaneliForm : Form
     {
         if (dgvBugun.SelectedRows.Count == 0) return;
         if (!int.TryParse(dgvBugun.SelectedRows[0].Cells[0].Value?.ToString(), out int id)) return;
-        var r = VeriYonetici.Randevular.FirstOrDefault(x => x.Id == id);
+        var r = VeriYonetici.RandevuBul(id);
         if (r == null) return;
+
+        if (r.Durum != RandevuDurumu.Bekliyor)
+        {
+            MessageBox.Show(r.Durum switch
+            {
+                RandevuDurumu.Onaylandi => "Bu randevu zaten onaylanmış.",
+                RandevuDurumu.Tamamlandi => "Tamamlanmış bir randevu onaylanamaz.",
+                _ => "İptal edilmiş bir randevu onaylanamaz."
+            }, "Uyarı");
+            return;
+        }
 
         r.Durum = RandevuDurumu.Onaylandi;
         try
         {
             VeriYonetici.RandevuGuncelle(r);
             BugunuYukle();
+            TakvimiYukle();
             IstatistikleriYukle();
         }
-        catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
+        catch (Exception ex)
+        {
+            r.Durum = RandevuDurumu.Bekliyor;
+            MessageBox.Show("Hata: " + ex.Message);
+        }
     }
 
     private void btnYenile_Click(object? sender, EventArgs e)
@@ -222,7 +265,7 @@ public partial class DoktorPaneliForm : Form
         var hucre = dgvTakvim.Rows[e.RowIndex].Cells[e.ColumnIndex];
         if (hucre.Tag is not int id) return;
 
-        var r = VeriYonetici.Randevular.FirstOrDefault(x => x.Id == id);
+        var r = VeriYonetici.RandevuBul(id);
         if (r == null) return;
 
         MessageBox.Show(

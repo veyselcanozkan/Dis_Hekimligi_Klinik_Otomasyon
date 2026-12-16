@@ -101,6 +101,7 @@ partial class HastaKayitForm
         txtTC.Size = new Size(335, 25);
         txtTC.MaxLength = 11;
         txtTC.Font = new Font("Segoe UI", 10F);
+        txtTC.KeyPress += txtTC_KeyPress;
 
         lblAd.Text = "Ad:";
         lblAd.Location = new Point(15, 95);

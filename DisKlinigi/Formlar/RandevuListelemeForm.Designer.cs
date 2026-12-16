@@ -23,6 +23,7 @@ partial class RandevuListelemeForm
     private Button btnGuncelle = null!;
     private Button btnSil = null!;
     private Button btnYeni = null!;
+    private Button btnGeriAl = null!;
     private GroupBox grpKuyruk = null!;
     private ListBox lstKuyruk = null!;
     private Button btnSiradakiCagir = null!;
@@ -70,6 +71,7 @@ partial class RandevuListelemeForm
         btnGuncelle = new Button();
         btnSil = new Button();
         btnYeni = new Button();
+        btnGeriAl = new Button();
         grpKuyruk = new GroupBox();
         lstKuyruk = new ListBox();
         btnSiradakiCagir = new Button();
@@ -106,7 +108,7 @@ partial class RandevuListelemeForm
         grpForm.Text = "Randevu Bilgileri";
         grpForm.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         grpForm.Location = new Point(15, 70);
-        grpForm.Size = new Size(360, 410);
+        grpForm.Size = new Size(360, 450);
 
         lblHasta.Text = "Hasta:"; lblHasta.Location = new Point(15, 30); lblHasta.Size = new Size(80, 22);
         cmbHasta.Location = new Point(15, 55); cmbHasta.Size = new Size(325, 25);
@@ -155,6 +157,11 @@ partial class RandevuListelemeForm
         btnYeni.BackColor = Color.Gainsboro; btnYeni.FlatStyle = FlatStyle.Flat;
         btnYeni.Font = new Font("Segoe UI", 9F); btnYeni.Cursor = Cursors.Hand; btnYeni.Click += btnYeni_Click;
 
+        btnGeriAl.Text = "↶ Silinen Randevuyu Geri Al (Stack)"; btnGeriAl.Location = new Point(15, 402); btnGeriAl.Size = new Size(325, 32);
+        btnGeriAl.BackColor = Color.FromArgb(108, 117, 125); btnGeriAl.ForeColor = Color.White;
+        btnGeriAl.FlatStyle = FlatStyle.Flat; btnGeriAl.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnGeriAl.Enabled = false; btnGeriAl.Cursor = Cursors.Hand; btnGeriAl.Click += btnGeriAl_Click;
+
         // Doktor veya tarih değişince saat seçeneklerini yeniden yükle
         cmbDoktor.SelectedIndexChanged += (s, e) => SaatleriYukle();
         dtpTarih.ValueChanged += (s, e) => SaatleriYukle();
@@ -163,21 +170,21 @@ partial class RandevuListelemeForm
         {
             lblHasta, cmbHasta, lblDoktor, cmbDoktor, lblTarih, dtpTarih,
             lblSaat, cmbSaat, lblSaatBilgi, lblDurum, cmbDurum, lblSikayet, txtSikayet,
-            btnEkle, btnGuncelle, btnSil, btnYeni
+            btnEkle, btnGuncelle, btnSil, btnYeni, btnGeriAl
         });
 
         // grpKuyruk
-        grpKuyruk.Text = "Bekleyen Sıra (Queue)";
+        grpKuyruk.Text = "Bekleyen Sıra (PriorityQueue)";
         grpKuyruk.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        grpKuyruk.Location = new Point(15, 490);
-        grpKuyruk.Size = new Size(360, 195);
+        grpKuyruk.Location = new Point(15, 528);
+        grpKuyruk.Size = new Size(360, 157);
 
         lstKuyruk.Location = new Point(15, 30);
-        lstKuyruk.Size = new Size(325, 110);
+        lstKuyruk.Size = new Size(325, 72);
         lstKuyruk.Font = new Font("Segoe UI", 9F);
 
         btnSiradakiCagir.Text = "▶ Sıradakini Çağır";
-        btnSiradakiCagir.Location = new Point(15, 148);
+        btnSiradakiCagir.Location = new Point(15, 110);
         btnSiradakiCagir.Size = new Size(220, 35);
         btnSiradakiCagir.BackColor = Color.FromArgb(0, 119, 182);
         btnSiradakiCagir.ForeColor = Color.White;
@@ -186,7 +193,7 @@ partial class RandevuListelemeForm
         btnSiradakiCagir.Cursor = Cursors.Hand;
         btnSiradakiCagir.Click += btnSiradakiCagir_Click;
 
-        lblKuyrukSayi.Location = new Point(240, 155);
+        lblKuyrukSayi.Location = new Point(240, 117);
         lblKuyrukSayi.Size = new Size(100, 22);
         lblKuyrukSayi.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         lblKuyrukSayi.ForeColor = Color.FromArgb(3, 4, 94);

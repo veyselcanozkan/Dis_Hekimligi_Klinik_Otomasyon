@@ -40,10 +40,10 @@ Veritabanı katmanı olarak Microsoft SQL Server kullanılmış, ADO.NET ile par
 - 🔄 Önceki / sonraki hafta navigasyonu
 
 ### ⚙️ Yönetici Paneli
-- 👥 **Hasta Yönetimi** — Ekleme, güncelleme, silme, arama, filtreleme, geri alma (Stack)
+- 👥 **Hasta Yönetimi** — Ekleme, güncelleme, silme, arama, filtreleme, geri alma (Stack — hastanın randevuları ve tedavileriyle birlikte)
 - 🩺 **Doktor Yönetimi** — Ekleme/silme/güncelleme + otomatik kullanıcı adı üretimi
 - 📅 **Doktor Programı** — Haftalık çalışma saatleri + izin/tatil tablosu
-- 📅 **Randevu Yönetimi** — Tüm randevuların CRUD + bekleyen sıra (Queue)
+- 📅 **Randevu Yönetimi** — Tüm randevuların CRUD + bekleyen sıra (PriorityQueue) + silinen randevuyu geri alma (Stack)
 - 💊 **Tedavi Geçmişi** — Manuel kayıt ekleme (otomatik randevu senkronu)
 - 📊 **Raporlar** — 5 istatistik kartı + 4 detaylı sekme (doktor, hasta, aylık, tedavi türü)
 
@@ -64,68 +64,85 @@ Veritabanı katmanı olarak Microsoft SQL Server kullanılmış, ADO.NET ile par
 
 ## 📚 Kullanılan Veri Yapıları
 
-Ödev gereği aşağıdaki koleksiyon yapıları projeye entegre edilmiştir:
+Koleksiyonlar [`Servisler/VeriYonetici.cs`](DisKlinigi/Servisler/VeriYonetici.cs) içinde tutulur:
 
 | Yapı | Kullanım Yeri |
 |---|---|
-| `List<Hasta>`, `List<Doktor>`, `List<Randevu>`, `List<Tedavi>` | Bellekte tutulan kayıtlar |
-| `Dictionary<string, int>` | Tedavi kodu → kod ID eşlemesi |
-| `Dictionary<string, decimal>` | Tedavi kodu → fiyat eşlemesi |
-| `Queue<Randevu>` | Bekleyen randevu kuyruğu (FIFO) — "Sıradakini Çağır" işlemi |
-| `Stack<Hasta>` | Silinen hasta geri alma (LIFO) — "Silmeyi Geri Al" işlemi |
-| `Stack<Randevu>` | Silinen randevu geri alma |
+| `List<Hasta>`, `List<Doktor>`, `List<Randevu>`, `List<Tedavi>` | Bellekte tutulan kayıtlar; ekranlarda listeleme, sıralama ve filtreleme |
+| `Dictionary<string, Hasta>`, `Dictionary<int, Doktor>`, `Dictionary<int, Randevu>` | Listelerin indeksi: TC / Id ile **O(1)** arama (`HastaBul`, `DoktorBul`, `RandevuBul`) |
+| `Dictionary<string, TedaviKodu>` | Tedavi kodu → (KodId, Ad, Fiyat). Adlar ve fiyatlar veritabanından gelir |
+| `PriorityQueue<Randevu, (Tarih, Saat, Id)>` | Bekleyen randevu kuyruğu — "Sıradakini Çağır" en erken tarih/saatli randevuyu verir. Durumu değişen ya da silinen randevular **tembel silme** ile atlanır |
+| `Stack<SilinenHastaKaydi>` | Silinen hastayı **randevuları ve tedavileriyle birlikte** geri alma (LIFO) |
+| `Stack<Randevu>` | Silinen randevuyu geri alma (LIFO) — Randevular ekranındaki "Silinen Randevuyu Geri Al" butonu |
+
+> Geri alma sırasında, silindikten sonra saati başka bir hastaya verilmiş randevular geri yüklenemez; kullanıcıya kaç randevunun atlandığı bildirilir.
 
 ---
 
 ## ⚙️ Gereksinimler
 
-- **İşletim Sistemi:** Windows 10 veya 11 (64-bit)
-- **Geliştirme için:** [.NET 8 SDK](https://dotnet.microsoft.com/download)
-- **Veritabanı:** [SQL Server Express](https://www.microsoft.com/sql-server/sql-server-downloads) (ücretsiz) veya LocalDB
+| Bileşen | Gereken | Not |
+|---|---|---|
+| İşletim sistemi | Windows 10 veya 11 (64-bit) | Windows Forms yalnızca Windows'ta çalışır |
+| .NET | [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) | Kaynaktan derlemek için. Hazır EXE için gerekmez |
+| Veritabanı | [SQL Server Express](https://www.microsoft.com/sql-server/sql-server-downloads) **veya** LocalDB | LocalDB, Visual Studio ile birlikte gelir |
+| IDE (isteğe bağlı) | Visual Studio 2022 (17.8+) | "Masaüstü .NET geliştirme" iş yükü |
+
+> Uygulamanın **işlevsel gereksinimleri** (numaralı liste) için: [GEREKSINIMLER.docx](GEREKSINIMLER.docx) (Word belgesi)
 
 ---
 
 ## 🚀 Kurulum ve Çalıştırma
 
-### 1. Depoyu klonlayın
-```bash
-git clone https://github.com/<KULLANICI-ADIN>/dis-klinigi-randevu.git
-cd dis-klinigi-randevu
-```
+### Yol A — Komut satırı (.NET 8 SDK)
 
-### 2. Bağımlılıkları yükleyin
-```bash
-dotnet restore
-```
+1. Teslim edilen klasörü (zip) bir yere çıkarın.
+2. Proje klasörüne geçin (`.csproj` dosyası `DisKlinigi` alt klasöründedir):
+   ```powershell
+   cd DisKlinigi
+   ```
+3. Bağımlılıkları yükleyip çalıştırın:
+   ```powershell
+   dotnet restore
+   dotnet run
+   ```
 
-### 3. Uygulamayı çalıştırın
-```bash
-dotnet run
-```
+### Yol B — Visual Studio
 
-> İlk çalıştırmada `DisKlinigiDB` veritabanı, **7 tablo** ve **örnek veriler** otomatik olarak oluşturulur. Manuel SQL çalıştırmaya gerek yoktur.
+1. `DisKlinigi/DisKlinigi.sln` dosyasını açın.
+2. **F5** ile çalıştırın. NuGet paketleri otomatik olarak yüklenir.
+
+> İlk çalıştırmada `DisKlinigiDB` veritabanı, **7 tablo** ve **örnek veriler** otomatik olarak oluşturulur. Elle SQL çalıştırmanıza gerek yoktur.
 
 ---
 
 ## 🔌 Veritabanı Bağlantısı
 
-Varsayılan bağlantı dizesi:
+Bağlantı bilgisi kaynak kodda değil, EXE'nin yanındaki **`appsettings.json`** dosyasındadır ([kaynak hâli](DisKlinigi/appsettings.json)). Değiştirmek için yeniden derlemeniz gerekmez.
+
+```json
+{
+  "VeritabaniSunucusu": "Server=.\\SQLEXPRESS;Trusted_Connection=True;TrustServerCertificate=True;"
+}
 ```
-Server=.\SQLEXPRESS;Database=DisKlinigiDB;Trusted_Connection=True;TrustServerCertificate=True;
+
+Uygulama açılırken sunucuları şu sırayla dener ve **bağlanabildiği ilkini** kullanır:
+
+1. `appsettings.json` içindeki `VeritabaniSunucusu`
+2. SQL Express: `.\SQLEXPRESS`
+3. LocalDB: `(localdb)\MSSQLLocalDB`
+4. Varsayılan örnek: `localhost`
+
+Çoğu kurulumda hiçbir ayar yapmanız gerekmez. SQL kimlik doğrulaması ya da farklı bir sunucu adı kullanıyorsanız `VeritabaniSunucusu` değerini düzenleyin:
+
+```json
+"VeritabaniSunucusu": "Server=localhost;User Id=sa;Password=SIFRENIZ;TrustServerCertificate=True;"
 ```
 
-Farklı bir SQL Server kurulumu kullanıyorsanız [`Veritabani/Veritabani.cs`](DisKlinigi/Veritabani/Veritabani.cs) içindeki `DbConnectionString` değişkenini düzenleyin:
+> Veritabanı adı her zaman `DisKlinigiDB` olur. Bağlantı dizesine `Database=` yazmanıza gerek yoktur.
+> JSON içinde ters bölü iki kez yazılır: `.\\SQLEXPRESS`.
 
-```csharp
-// LocalDB
-@"Server=(localdb)\MSSQLLocalDB;Database=DisKlinigiDB;Trusted_Connection=True;TrustServerCertificate=True;"
-
-// SQL Express (varsayılan)
-@"Server=.\SQLEXPRESS;Database=DisKlinigiDB;Trusted_Connection=True;TrustServerCertificate=True;"
-
-// SQL Authentication
-@"Server=localhost;Database=DisKlinigiDB;User Id=sa;Password=xxx;TrustServerCertificate=True;"
-```
+Hiçbir sunucuya bağlanılamazsa uygulama, denediği sunucuları ve aldığı hataları bir mesaj kutusunda listeler.
 
 ---
 
@@ -163,13 +180,15 @@ Farklı bir SQL Server kurulumu kullanıyorsanız [`Veritabani/Veritabani.cs`](D
 DisKlinigi/
 ├── Program.cs                   # Giriş noktası
 ├── DisKlinigi.csproj            # Proje tanım dosyası
+├── appsettings.json             # Veritabanı sunucusu ayarı
 │
 ├── Modeller/                    # Domain modelleri
 │   ├── Hasta.cs
 │   ├── Doktor.cs
 │   ├── Randevu.cs
 │   ├── Tedavi.cs
-│   └── DoktorProgrami.cs
+│   ├── DoktorProgrami.cs
+│   └── TedaviKodu.cs
 │
 ├── Servisler/                   # İş mantığı katmanı
 │   ├── VeriYonetici.cs          # Tüm koleksiyonların yöneticisi
@@ -222,7 +241,7 @@ Sistem toplam **7 tablo**dan oluşur, aralarında Foreign Key ilişkileri ve CAS
 
 ### Kısıtlar (Constraints)
 
-- `UNIQUE INDEX (DoktorId, Tarih, Saat)` — aynı doktora aynı saatte iki randevu engeli
+- `UNIQUE INDEX (DoktorId, Tarih, Saat) WHERE Durum <> 'IptalEdildi'` — aynı doktora aynı saatte iki aktif randevu engeli; iptal edilen randevunun saati yeniden verilebilir
 - `ON DELETE CASCADE` — doktor silindiğinde çalışma saatleri ve izinleri otomatik temizlenir
 - `Hastalar.TC` → `Randevular.HastaTC` (CASCADE)
 - `Hastalar.TC` → `Tedaviler.HastaTC` (CASCADE)
@@ -237,7 +256,7 @@ Sistem aşağıdaki iş kurallarını veritabanı ve uygulama katmanlarında sı
 - ✅ Hasta aynı saatte **iki farklı doktordan** randevu alamaz
 - ✅ **Geçmiş tarih veya saate** randevu alınamaz
 - ✅ Doktor **izinli/tatildeyken** randevu alınamaz
-- ✅ Aynı doktora aynı saatte **iki randevu** verilemez (UNIQUE constraint)
+- ✅ Aynı doktora aynı saatte **iki randevu** verilemez (UNIQUE constraint); **iptal edilen** randevunun saati başka bir hastaya verilebilir
 - ✅ Doktor silinince **aktif randevuları olan** kullanıcı uyarılır
 - ✅ Yönetici manuel tedavi eklediğinde **otomatik randevu senkronu** yapılır
 - ✅ Doktor randevuyu tamamlarken **tedavi kodu + ücret** girmek zorundadır
@@ -260,18 +279,15 @@ Sistem aşağıdaki iş kurallarını veritabanı ve uygulama katmanlarında sı
 
 ## 📦 Yayınlama (Publish)
 
-Tek dosyalı, .NET runtime gömülü EXE üretmek için:
+Tek dosyalı, .NET runtime gömülü EXE üretmek için `DisKlinigi` klasöründe:
 
-```bash
-dotnet publish -c Release -r win-x64 --self-contained true ^
-    -p:PublishSingleFile=true ^
-    -p:IncludeNativeLibrariesForSelfExtract=true ^
-    -p:EnableCompressionInSingleFile=true
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 ```
 
-Çıktı: `bin/Release/net8.0-windows/win-x64/publish/DisKlinigiRandevuSistemi.exe`
+Çıktı: `DisKlinigi/bin/Release/net8.0-windows/win-x64/publish/DisKlinigiRandevuSistemi.exe`
 
-> EXE çalışırken `Veritabani/SchemaOlustur.sql` dosyası EXE'nin yanında olmalıdır.
+> EXE'yi başka bir bilgisayara taşırken `publish` klasörünün **tamamını** kopyalayın: `appsettings.json` ve `Veritabani/SchemaOlustur.sql` EXE'nin yanında olmalıdır. Hazır EXE için .NET kurulumu gerekmez, ancak SQL Server Express ya da LocalDB yine gereklidir.
 
 ---
 
@@ -292,12 +308,12 @@ Sistemin doğru çalıştığını görmek için:
 Bu bir öğrenci projesidir. Üretim ortamı için aşağıdaki iyileştirmeler önerilir:
 
 - [ ] Şifre hash'leme (SHA256 / Bcrypt) — şu an düz metin
-- [ ] Bağlantı dizesinin `appsettings.json`'a taşınması
 - [ ] TC kimlik algoritma doğrulaması
 - [ ] Oturum zaman aşımı
 - [ ] Audit log (değişiklik kaydı)
 
 Halihazırda mevcut güvenlikler:
+- ✅ Bağlantı ayarı kaynak kod dışında (`appsettings.json`)
 - ✅ Parametreli SQL sorguları (SQL injection koruması)
 - ✅ Transaction (atomik işlemler)
 - ✅ DB seviyesinde UNIQUE constraint'ler
