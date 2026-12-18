@@ -12,7 +12,7 @@ Diş kliniği için tasarlanmış, **hasta**, **doktor** ve **yönetici** olmak 
 
 ## 📋 Proje Hakkında
 
-Bu proje, **Görsel Programlama** dersi kapsamında geliştirilmiş, bir diş kliniğinin günlük operasyonlarını yönetmesini sağlayan tam kapsamlı bir Windows Forms uygulamasıdır. Üç farklı kullanıcı rolü için ayrı paneller barındırır:
+Bu proje, bir diş kliniğinin günlük operasyonlarını yönetmesini sağlayan tam kapsamlı bir Windows Forms uygulamasıdır. Üç farklı kullanıcı rolü için ayrı paneller barındırır:
 
 - **Hastalar** çevrimiçi randevu alabilir, geçmiş tedavilerini görebilir.
 - **Doktorlar** günlük randevularını yönetip tedavileri kayıt altına alabilir.
